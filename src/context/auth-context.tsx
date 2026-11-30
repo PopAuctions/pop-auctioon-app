@@ -318,7 +318,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       try {
         const { data, error } = await supabase.auth.signInWithPassword({
-          email,
+          email: email.trim().toLowerCase(),
           password,
         });
 
