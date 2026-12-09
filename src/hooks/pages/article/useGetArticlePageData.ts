@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import {
   ActionResponse,
@@ -35,12 +36,12 @@ export const useGetArticlePageData = ({
   auctionId: number;
   currentPrice: number;
   startingPrice: number;
-}): Omit<ActionResponse<ArticlePageData | null, MessageKey>, 'refetch'> & {
-  refetch: (currentPrice: number) => RefetchReturn<MessageKey>;
+}): Omit<ActionResponse<ArticlePageData | null, string>, 'refetch'> & {
+  refetch: (currentPrice: number) => RefetchReturn<string>;
 } => {
   const [data, setData] = useState<ArticlePageData | null>(null);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchData = useCallback(async () => {
@@ -59,9 +60,9 @@ export const useGetArticlePageData = ({
 
     if (res.error) {
       setStatus('error');
-      setErrorMessage(ARTICLE_PAGE_INFO_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, ARTICLE_PAGE_INFO_LOAD_ERROR));
       return {
-        message: ARTICLE_PAGE_INFO_LOAD_ERROR,
+        message: getApiErrorMessage(res, ARTICLE_PAGE_INFO_LOAD_ERROR),
       };
     }
 
@@ -94,9 +95,9 @@ export const useGetArticlePageData = ({
     });
 
     if (res.error) {
-      setErrorMessage(BIDDING_AMOUNTS_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, BIDDING_AMOUNTS_LOAD_ERROR));
       return {
-        message: BIDDING_AMOUNTS_LOAD_ERROR,
+        message: getApiErrorMessage(res, BIDDING_AMOUNTS_LOAD_ERROR),
       };
     }
 

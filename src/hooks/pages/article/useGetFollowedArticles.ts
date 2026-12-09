@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import type { ActionResponse, Article, RequestStatus } from '@/types/types';
@@ -14,11 +15,11 @@ const FOLLOWED_ARTICLES_LOAD_ERROR =
 
 export const useGetFollowedArticles = (): ActionResponse<
   CustomArticle[] | null,
-  MessageKey
+  string
 > => {
   const [articles, setArticles] = useState<CustomArticle[] | null>(null);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchFollowedArticles = useCallback(async () => {
@@ -30,9 +31,9 @@ export const useGetFollowedArticles = (): ActionResponse<
 
     if (res.error) {
       setStatus('error');
-      setErrorMessage(FOLLOWED_ARTICLES_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, FOLLOWED_ARTICLES_LOAD_ERROR));
       return {
-        message: FOLLOWED_ARTICLES_LOAD_ERROR,
+        message: getApiErrorMessage(res, FOLLOWED_ARTICLES_LOAD_ERROR),
       };
     }
 
@@ -53,7 +54,7 @@ export const useGetFollowedArticles = (): ActionResponse<
 
     if (res.error) {
       return {
-        message: FOLLOWED_ARTICLES_LOAD_ERROR,
+        message: getApiErrorMessage(res, FOLLOWED_ARTICLES_LOAD_ERROR),
       };
     }
 

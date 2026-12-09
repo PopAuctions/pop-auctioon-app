@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { useCallback, useEffect, useState } from 'react';
 import { View, ScrollView, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,7 +12,7 @@ import { CustomError } from '@/components/ui/CustomError';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 
 export default function PaymentsHistoryScreen() {
-  const { t, locale } = useTranslation();
+  const { locale } = useTranslation();
   const { refresh } = useLocalSearchParams<{
     refresh?: string;
   }>();
@@ -54,7 +55,11 @@ export default function PaymentsHistoryScreen() {
   if (status === REQUEST_STATUS.error) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage, { locale }) : undefined}
+        customMessage={
+          errorMessage
+            ? formatApiDisplayMessage(errorMessage, { locale })
+            : undefined
+        }
         refreshRoute='/(tabs)/account/payments-history'
       />
     );

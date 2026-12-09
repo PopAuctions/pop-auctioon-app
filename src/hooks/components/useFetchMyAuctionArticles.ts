@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { ActionResponse, RequestStatus, type Article } from '@/types/types';
 import { useSecureApi } from '../api/useSecureApi';
 import { useCallback, useEffect, useState } from 'react';
@@ -17,12 +18,12 @@ export const useFetchMyAuctionArticles = ({
 }: {
   auctionId: string;
   name?: string;
-}): ActionResponse<Article[], MessageKey> & {
+}): ActionResponse<Article[], string> & {
   refetch: () => Promise<void>;
 } => {
   const [data, setData] = useState<Article[]>([]);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchArticles = useCallback(async () => {
@@ -41,7 +42,9 @@ export const useFetchMyAuctionArticles = ({
 
       if (response.error) {
         setStatus(REQUEST_STATUS.error);
-        setErrorMessage(response.messageCode ?? MY_AUCTION_ARTICLES_LOAD_ERROR);
+        setErrorMessage(
+          getApiErrorMessage(response, MY_AUCTION_ARTICLES_LOAD_ERROR)
+        );
         return;
       }
 

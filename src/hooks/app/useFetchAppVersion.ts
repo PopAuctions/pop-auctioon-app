@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useState, useCallback, useEffect } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
@@ -10,10 +11,10 @@ const APP_VERSION_DATA_MISSING_ERROR =
 const APP_VERSION_LOAD_ERROR =
   'errors.config.appVersionLoadFailed' as const satisfies MessageKey;
 
-export const useFetchAppVersion = (): ActionResponse<number, MessageKey> => {
+export const useFetchAppVersion = (): ActionResponse<number, string> => {
   const [data, setData] = useState<number>(0);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchAppVersion = useCallback(async (): Promise<void> => {
@@ -26,7 +27,9 @@ export const useFetchAppVersion = (): ActionResponse<number, MessageKey> => {
 
       if (response.error) {
         setStatus(REQUEST_STATUS.error);
-        setErrorMessage(response.messageCode ?? APP_VERSION_DATA_MISSING_ERROR);
+        setErrorMessage(
+          getApiErrorMessage(response, APP_VERSION_DATA_MISSING_ERROR)
+        );
         return;
       }
 

@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 /**
  * Pantalla de pago con Redsys
  * Patrón similar a Next.js web:
@@ -121,11 +122,8 @@ export default function PaymentScreen() {
     amount: number;
   } | null>(null);
 
-  const {
-    validateCode,
-    isValidating: isValidatingDiscount,
-    errorMessage: discountErrorMessage,
-  } = useGetDiscountCode();
+  const { validateCode, isValidating: isValidatingDiscount } =
+    useGetDiscountCode();
 
   const paymentTranslations = t('screens.payment');
   const formatter = useMemo(() => euroFormatter(locale, 2), [locale]);
@@ -285,14 +283,12 @@ export default function PaymentScreen() {
       // Mostrar error específico del backend si existe
       callToast({
         variant: 'error',
-        description:
-          discountErrorMessage || 'screens.payments.invalidDiscountCode',
+        description: result.error || 'screens.payments.invalidDiscountCode',
       });
     }
   }, [
     discountCode,
     validateCode,
-    discountErrorMessage,
     callToast,
     formatter,
     paymentDetails.subtotal,
@@ -537,7 +533,9 @@ export default function PaymentScreen() {
     return (
       <CustomError
         customMessage={
-          addressesError ? t(addressesError, { locale }) : undefined
+          addressesError
+            ? formatApiDisplayMessage(addressesError, { locale })
+            : undefined
         }
         refreshRoute={`/(tabs)/account/payment?auctionId=${auctionId}`}
       />

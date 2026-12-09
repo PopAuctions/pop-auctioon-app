@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { View, Text, ScrollView } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useGetArticle } from '@/hooks/pages/article/useGetArticle';
@@ -78,7 +79,9 @@ export default function ArticlesDetailScreen() {
   if (status === REQUEST_STATUS.error || !article || !article?.images) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage) : undefined}
+        customMessage={
+          errorMessage ? formatApiDisplayMessage(errorMessage) : undefined
+        }
         refreshRoute={`/(tabs)/auctions/articles/${id}`}
       />
     );

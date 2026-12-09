@@ -17,6 +17,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { useFetchCommissions } from '@/hooks/components/useFetchCommissions';
 import { REQUEST_STATUS } from '@/constants';
 import { t } from '@/i18n';
+import {
+  getApiErrorMessage,
+  formatApiDisplayMessage,
+} from '@/i18n/api-message';
 
 const ITEMS_PER_PAGE = 4;
 
@@ -48,6 +52,7 @@ export const ArticlesInfiniteScroll = ({
   const { fetchArticles } = useFetchAuctionArticlesInfinite();
   const [articles, setArticles] = useState<SimpleArticle[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
 
   const handleBidSuccess = useCallback(
@@ -113,6 +118,7 @@ export const ArticlesInfiniteScroll = ({
   const loadInitial = useCallback(async () => {
     if (loadingRef.current) return;
     syncLoading(true);
+    setError(null);
     syncHasMore(true);
     syncOffset(0);
 
@@ -126,6 +132,13 @@ export const ArticlesInfiniteScroll = ({
         orderedIds: filtersActive ? undefined : order,
       });
 
+      if (response.error) {
+        setError(
+          getApiErrorMessage(response, 'errors.article.availableListLoadFailed')
+        );
+        return;
+      }
+
       const data = response?.data ?? [];
 
       setArticles(data);
@@ -133,6 +146,7 @@ export const ArticlesInfiniteScroll = ({
       syncHasMore(data.length === ITEMS_PER_PAGE);
     } catch (e) {
       console.warn('Error loading articles', e);
+      setError('errors.article.availableListLoadFailed');
       syncHasMore(false);
     } finally {
       syncLoading(false);
@@ -143,6 +157,7 @@ export const ArticlesInfiniteScroll = ({
     if (loadingRef.current || !hasMoreRef.current) return;
 
     syncLoading(true);
+    setError(null);
 
     try {
       const response = await fetchArticles({
@@ -153,6 +168,13 @@ export const ArticlesInfiniteScroll = ({
         limit: ITEMS_PER_PAGE,
         orderedIds: filtersActive ? undefined : order,
       });
+
+      if (response.error) {
+        setError(
+          getApiErrorMessage(response, 'errors.article.availableListLoadFailed')
+        );
+        return;
+      }
 
       const newData = response?.data ?? [];
 
@@ -176,6 +198,7 @@ export const ArticlesInfiniteScroll = ({
       if (newData.length < ITEMS_PER_PAGE) syncHasMore(false);
     } catch (e) {
       console.warn('Error loading more', e);
+      setError('errors.article.availableListLoadFailed');
     } finally {
       syncLoading(false);
     }
@@ -186,6 +209,17 @@ export const ArticlesInfiniteScroll = ({
   }, [filtersKey, auctionId, order]);
 
   const renderFooter = useCallback(() => {
+    if (error) {
+      return (
+        <CustomText
+          type='body'
+          className='py-4 text-center text-cinnabar'
+        >
+          {formatApiDisplayMessage(error, { locale })}
+        </CustomText>
+      );
+    }
+
     if (isLoading && hasMore) return <Loading locale={locale} />;
 
     if (!hasMore && filtersActive && articles.length === 0) {
@@ -215,6 +249,7 @@ export const ArticlesInfiniteScroll = ({
     }
     return null;
   }, [
+    error,
     isLoading,
     hasMore,
     noArticlesFoundText,

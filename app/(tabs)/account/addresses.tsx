@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { View, ScrollView, RefreshControl } from 'react-native';
 import { useState, useCallback } from 'react';
 import { useFocusEffect } from 'expo-router';
@@ -63,7 +64,11 @@ export default function AddressesScreen() {
   if (status === REQUEST_STATUS.error) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage, { locale }) : undefined}
+        customMessage={
+          errorMessage
+            ? formatApiDisplayMessage(errorMessage, { locale })
+            : undefined
+        }
         refreshRoute='/(tabs)/account/addresses'
       />
     );

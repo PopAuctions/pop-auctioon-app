@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { AuctioneerPayoutDashboard } from '@/types/payouts';
@@ -10,13 +11,13 @@ const AUCTIONEER_PAYOUT_DASHBOARD_LOAD_FAILED =
 
 export const useGetAuctioneerPayoutDashboard = (): ActionResponse<
   AuctioneerPayoutDashboard | null,
-  MessageKey
+  string
 > => {
   const [auctions, setAuctions] = useState<AuctioneerPayoutDashboard | null>(
     null
   );
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchStorePayoutsDachboard = useCallback(async () => {
@@ -28,8 +29,10 @@ export const useGetAuctioneerPayoutDashboard = (): ActionResponse<
 
     if (res.error) {
       setStatus('error');
-      const messageCode =
-        res.messageCode ?? AUCTIONEER_PAYOUT_DASHBOARD_LOAD_FAILED;
+      const messageCode = getApiErrorMessage(
+        res,
+        AUCTIONEER_PAYOUT_DASHBOARD_LOAD_FAILED
+      );
       setErrorMessage(messageCode);
       return {
         message: messageCode,

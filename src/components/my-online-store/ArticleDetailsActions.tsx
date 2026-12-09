@@ -11,7 +11,6 @@ import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { ArticleSecondChanceStatus, Lang, RefetchReturn } from '@/types/types';
 import { useAuthNavigation } from '@/hooks/auth/useAuthNavigation';
 import { useTranslation } from '@/hooks/i18n/useTranslation';
-import type { MessageKey } from '@/i18n';
 import { resolveApiResponseMessage } from '@/i18n/api-message';
 
 export const ArticleDetailsActions = ({
@@ -35,7 +34,7 @@ export const ArticleDetailsActions = ({
   locale: Lang;
   currentStatus: ArticleSecondChanceStatus;
   commissionValue: number | null;
-  refetch: () => RefetchReturn<MessageKey>;
+  refetch: () => RefetchReturn<string>;
 }) => {
   const { t } = useTranslation();
   const modalTexts = t('components.modals.onlineStoreArticle', { locale });

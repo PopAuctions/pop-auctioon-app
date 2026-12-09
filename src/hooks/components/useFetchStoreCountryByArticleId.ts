@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { ActionResponse, CountryValue, RequestStatus } from '@/types/types';
 import { useSecureApi } from '../api/useSecureApi';
 import { useCallback, useEffect, useState } from 'react';
@@ -13,10 +14,10 @@ const STORE_COUNTRY_FETCH_FAILED =
 
 export const useFetchStoreCountryByArticleId = (
   articleId: string
-): ActionResponse<CountryValue | null, MessageKey> => {
+): ActionResponse<CountryValue | null, string> => {
   const [data, setData] = useState<CountryValue | null>(null);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchStoreCountryByArticleId = useCallback(async () => {
@@ -29,7 +30,9 @@ export const useFetchStoreCountryByArticleId = (
 
       if (response.error) {
         setStatus(REQUEST_STATUS.error);
-        setErrorMessage(response.messageCode ?? STORE_COUNTRY_FETCH_FAILED);
+        setErrorMessage(
+          getApiErrorMessage(response, STORE_COUNTRY_FETCH_FAILED)
+        );
         return;
       }
 

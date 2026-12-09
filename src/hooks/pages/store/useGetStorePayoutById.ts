@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { StorePayoutWithItems } from '@/types/payouts';
@@ -12,10 +13,10 @@ export const useGetStorePayoutById = ({
   payoutId,
 }: {
   payoutId: string;
-}): ActionResponse<StorePayoutWithItems | null, MessageKey> => {
+}): ActionResponse<StorePayoutWithItems | null, string> => {
   const [auctions, setAuctions] = useState<StorePayoutWithItems | null>(null);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchStorePayoutsDachboard = useCallback(async () => {
@@ -27,7 +28,7 @@ export const useGetStorePayoutById = ({
 
     if (res.error) {
       setStatus('error');
-      const messageCode = res.messageCode ?? STORE_PAYOUT_LOAD_FAILED;
+      const messageCode = getApiErrorMessage(res, STORE_PAYOUT_LOAD_FAILED);
       setErrorMessage(messageCode);
       return {
         message: messageCode,

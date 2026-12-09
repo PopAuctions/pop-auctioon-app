@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useState } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { sentryErrorReport } from '@/lib/error/sentry-error-report';
@@ -9,11 +10,11 @@ import type { MessageKey } from '@/i18n';
 const ADDRESS_CREATE_UNEXPECTED_ERROR =
   'errors.address.createUnexpected' as const satisfies MessageKey;
 
-export const useCreateAddress = (): ActionResponse<null, MessageKey> & {
+export const useCreateAddress = (): ActionResponse<null, string> & {
   createAddress: (data: AddressSchemaType) => Promise<void>;
 } => {
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { securePost } = useSecureApi();
 
   const createAddress = async (data: AddressSchemaType): Promise<void> => {
@@ -30,7 +31,7 @@ export const useCreateAddress = (): ActionResponse<null, MessageKey> & {
         console.error('ERROR_CREATE_ADDRESS', response.error);
         setStatus('error');
         setErrorMessage(
-          response.messageCode ?? ADDRESS_CREATE_UNEXPECTED_ERROR
+          getApiErrorMessage(response, ADDRESS_CREATE_UNEXPECTED_ERROR)
         );
         return;
       }

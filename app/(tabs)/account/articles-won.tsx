@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { View } from 'react-native';
 import { useTranslation } from '@/hooks/i18n/useTranslation';
 import { CustomText } from '@/components/ui/CustomText';
@@ -47,9 +48,9 @@ export default function ArticlesWonScreen() {
       <CustomError
         customMessage={
           errorMessage
-            ? t(errorMessage)
+            ? formatApiDisplayMessage(errorMessage)
             : commissionsErrorMessage
-              ? t(commissionsErrorMessage, { locale })
+              ? formatApiDisplayMessage(commissionsErrorMessage, { locale })
               : undefined
         }
         refreshRoute='/(tabs)/account/articles-won'

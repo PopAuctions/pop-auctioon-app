@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import type { ActionResponse, Auction, RequestStatus } from '@/types/types';
@@ -9,15 +10,12 @@ const MY_AUCTIONS_LOAD_ERROR =
 
 export const useGetMyAuctions = ({
   getFinished = false,
-}: { getFinished?: boolean } = {}): ActionResponse<
-  Auction[] | null,
-  MessageKey
-> & {
+}: { getFinished?: boolean } = {}): ActionResponse<Auction[] | null, string> & {
   refetch: () => Promise<void>;
 } => {
   const [auctions, setAuctions] = useState<Auction[] | null>(null);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchAuctionsMade = useCallback(async () => {
@@ -29,9 +27,9 @@ export const useGetMyAuctions = ({
 
     if (res.error) {
       setStatus('error');
-      setErrorMessage(res.messageCode ?? MY_AUCTIONS_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, MY_AUCTIONS_LOAD_ERROR));
       return {
-        message: res.messageCode ?? MY_AUCTIONS_LOAD_ERROR,
+        message: getApiErrorMessage(res, MY_AUCTIONS_LOAD_ERROR),
       };
     }
 

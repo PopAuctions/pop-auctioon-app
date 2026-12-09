@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { AuctionStatus } from '@/constants/auctions';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import {
@@ -34,10 +35,10 @@ export const useGetArticle = ({
   getStatus?: boolean;
   publishedArticle?: boolean;
   getAuctionData?: boolean;
-}): ActionResponse<ArticleWithAuction | null, MessageKey> => {
+}): ActionResponse<ArticleWithAuction | null, string> => {
   const [article, setArticle] = useState<ArticleWithAuction | null>(null);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchArticle = useCallback(async () => {
@@ -57,9 +58,9 @@ export const useGetArticle = ({
 
     if (res.error) {
       setStatus('error');
-      setErrorMessage(ARTICLE_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, ARTICLE_LOAD_ERROR));
       return {
-        message: ARTICLE_LOAD_ERROR,
+        message: getApiErrorMessage(res, ARTICLE_LOAD_ERROR),
       };
     }
 
@@ -96,7 +97,7 @@ export const useGetArticle = ({
 
     if (res.error) {
       return {
-        message: ARTICLE_LOAD_ERROR,
+        message: getApiErrorMessage(res, ARTICLE_LOAD_ERROR),
       };
     }
 

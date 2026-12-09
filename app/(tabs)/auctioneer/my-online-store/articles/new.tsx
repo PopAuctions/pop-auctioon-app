@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { useMemo, useState } from 'react';
 import { View, ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -104,7 +105,11 @@ export default function NewOnlineStoreArticleScreen() {
   if (status === REQUEST_STATUS.error) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage, { locale }) : undefined}
+        customMessage={
+          errorMessage
+            ? formatApiDisplayMessage(errorMessage, { locale })
+            : undefined
+        }
         refreshRoute='/(tabs)/auctioneer/my-online-store/articles/new'
       />
     );

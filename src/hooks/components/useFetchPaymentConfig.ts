@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
@@ -9,7 +10,6 @@ import {
   CountryValue,
   PaymentShippingTax,
 } from '@/types/types';
-import type { MessageKey } from '@/i18n';
 
 // Backend response format (diferentes nombres)
 interface BackendPaymentConfig {
@@ -51,7 +51,7 @@ interface PaymentConfigData {
 
 export const useFetchPaymentConfig = (
   locale: Lang
-): ActionResponse<PaymentConfigData, MessageKey> => {
+): ActionResponse<PaymentConfigData, string> => {
   const [data, setData] = useState<PaymentConfigState>({
     commission: 0,
     onlineStoreCommission: 0,
@@ -62,7 +62,7 @@ export const useFetchPaymentConfig = (
     countriesLabel: {},
   });
   const [status, setStatus] = useState<RequestStatus>('loading');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchPaymentConfig = useCallback(async () => {
@@ -76,7 +76,7 @@ export const useFetchPaymentConfig = (
       if (response.error) {
         setStatus('error');
         setErrorMessage(
-          response.messageCode ?? 'errors.payment.configLoadFailed'
+          getApiErrorMessage(response, 'errors.payment.configLoadFailed')
         );
         return;
       }

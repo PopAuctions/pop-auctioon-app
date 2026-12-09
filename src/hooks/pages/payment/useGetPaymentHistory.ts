@@ -1,7 +1,7 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { sentryErrorReport } from '@/lib/error/sentry-error-report';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import type { ActionResponse, RequestStatus, UserPayment } from '@/types/types';
-import type { MessageKey } from '@/i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 
@@ -10,13 +10,13 @@ import { useSecureApi } from '@/hooks/api/useSecureApi';
  */
 export const useGetPaymentHistory = (): ActionResponse<
   UserPayment[],
-  MessageKey
+  string
 > & {
   refetch: () => Promise<void>;
 } => {
   const [payments, setPayments] = useState<UserPayment[]>([]);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchPaymentHistory = useCallback(async () => {
@@ -30,7 +30,7 @@ export const useGetPaymentHistory = (): ActionResponse<
       if (response.error) {
         setStatus('error');
         setErrorMessage(
-          response.messageCode ?? 'errors.payment.historyLoadFailed'
+          getApiErrorMessage(response, 'errors.payment.historyLoadFailed')
         );
         return;
       }

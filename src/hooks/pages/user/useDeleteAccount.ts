@@ -1,3 +1,7 @@
+import {
+  getApiErrorMessage,
+  resolveApiResponseMessage,
+} from '@/i18n/api-message';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { REQUEST_STATUS } from '@/constants';
 import { useAuth } from '@/context/auth-context';
@@ -21,7 +25,7 @@ export const useDeleteAccount = (
   locale: Lang
 ): {
   status: RequestStatus;
-  deleteAccount: () => RefetchReturn<MessageKey>;
+  deleteAccount: () => RefetchReturn<string>;
 } => {
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
   const { secureDelete } = useSecureApi();
@@ -37,7 +41,7 @@ export const useDeleteAccount = (
 
       if (response.error) {
         setStatus(REQUEST_STATUS.error);
-        const message = response.messageCode ?? NETWORK_ERROR;
+        const message = getApiErrorMessage(response, NETWORK_ERROR);
         callToast({
           variant: 'error',
           description: message,
@@ -53,11 +57,21 @@ export const useDeleteAccount = (
 
       callToast({
         variant: 'success',
-        description: response.messageCode ?? DELETE_ACCOUNT_SUCCESS,
+        description: resolveApiResponseMessage(
+          response,
+          'success',
+          locale,
+          DELETE_ACCOUNT_SUCCESS
+        ),
       });
 
       return {
-        message: response.messageCode ?? DELETE_ACCOUNT_SUCCESS,
+        message: resolveApiResponseMessage(
+          response,
+          'success',
+          locale,
+          DELETE_ACCOUNT_SUCCESS
+        ),
       };
     } catch {
       callToast({

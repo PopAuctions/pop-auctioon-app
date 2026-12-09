@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { REQUEST_STATUS } from '@/constants';
 import { AuctionStatus } from '@/constants/auctions';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
@@ -20,12 +21,12 @@ export const useGetMyAuction = ({
   auctionId,
 }: {
   auctionId: string;
-}): ActionResponse<FetchLiveAuctionResponse | null, MessageKey> & {
+}): ActionResponse<FetchLiveAuctionResponse | null, string> & {
   refetch: () => Promise<void>;
 } => {
   const [auction, setAuction] = useState<FetchLiveAuctionResponse | null>(null);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchMyAuction = useCallback(async () => {
@@ -38,9 +39,9 @@ export const useGetMyAuction = ({
 
       if (res.error) {
         setStatus(REQUEST_STATUS.error);
-        setErrorMessage(res.messageCode ?? MY_AUCTION_LOAD_ERROR);
+        setErrorMessage(getApiErrorMessage(res, MY_AUCTION_LOAD_ERROR));
         return {
-          message: res.messageCode ?? MY_AUCTION_LOAD_ERROR,
+          message: getApiErrorMessage(res, MY_AUCTION_LOAD_ERROR),
         };
       }
 
@@ -88,7 +89,7 @@ export const useGetMyAuction = ({
       if (res.error) {
         setAuction(liveAuction ?? null);
         setStatus(REQUEST_STATUS.error);
-        setErrorMessage(res.messageCode ?? MY_AUCTION_LOAD_ERROR);
+        setErrorMessage(getApiErrorMessage(res, MY_AUCTION_LOAD_ERROR));
         return;
       }
 

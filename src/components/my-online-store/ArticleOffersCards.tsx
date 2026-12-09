@@ -24,7 +24,6 @@ import { OfferHistoryModal } from '../modal/OfferHistoryModal';
 import { getStorePayoutFromBuyerFacingAmount } from '@/utils/getStorePayoutFromBuyerFacingAmount';
 import { OFFER_STATUS_COLORS } from '@/constants/myOnlineStore';
 import { useTranslation } from '@/hooks/i18n/useTranslation';
-import type { MessageKey } from '@/i18n';
 import { resolveApiResponseMessage } from '@/i18n/api-message';
 
 interface ArticleOffersCardsProps {
@@ -38,7 +37,7 @@ interface ArticleOffersCardsProps {
   };
   userCommissionValue: number;
   storeCommissionValue: number;
-  refetch: () => RefetchReturn<MessageKey>;
+  refetch: () => RefetchReturn<string>;
 }
 
 export function ArticleOffersCards({

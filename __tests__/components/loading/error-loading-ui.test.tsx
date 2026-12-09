@@ -22,6 +22,16 @@ describe('ErrorLoading Component - UI Tests', () => {
     jest.clearAllMocks();
   });
 
+  it('shows the API error instead of a font error when provided', () => {
+    const { getByText, queryByText } = render(
+      <ErrorLoading message='Version service unavailable' />
+    );
+    expect(getByText('Version service unavailable')).toBeTruthy();
+    expect(
+      queryByText('Error cargando fuentes. Por favor, reinicia la app.')
+    ).toBeNull();
+  });
+
   describe('Rendering', () => {
     it('should render correctly with all elements', () => {
       const { getByText } = render(<ErrorLoading />);

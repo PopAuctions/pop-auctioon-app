@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -177,7 +178,9 @@ export default function OnboardingScreen() {
             type='h3'
             className='mb-2 text-center'
           >
-            {t('onboarding.errorLoadingTutorial')}
+            {error
+              ? formatApiDisplayMessage(error)
+              : t('onboarding.errorLoadingTutorial')}
           </CustomText>
           <CustomText
             type='body'

@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { useTranslation } from '@/hooks/i18n/useTranslation';
 import { useLocalSearchParams } from 'expo-router';
 import { CustomText } from '@/components/ui/CustomText';
@@ -45,7 +46,11 @@ export default function MyAuctionDetailScreen() {
   if (status === REQUEST_STATUS.error || !auction) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage, { locale }) : undefined}
+        customMessage={
+          errorMessage
+            ? formatApiDisplayMessage(errorMessage, { locale })
+            : undefined
+        }
         refreshRoute={`/(tabs)/auctioneer/my-auctions/${id}`}
       />
     );

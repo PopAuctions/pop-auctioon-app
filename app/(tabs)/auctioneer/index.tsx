@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { useMemo } from 'react';
 import { ActivityIndicator } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -61,8 +62,12 @@ export default function AuctioneerTab() {
     return (
       <CustomError
         customMessage={
-          (errorMessage ? t(errorMessage, { locale }) : undefined) ??
-          (storeError ? t(storeError, { locale }) : undefined)
+          (errorMessage
+            ? formatApiDisplayMessage(errorMessage, { locale })
+            : undefined) ??
+          (storeError
+            ? formatApiDisplayMessage(storeError, { locale })
+            : undefined)
         }
         refreshRoute='/(tabs)/auctioneer'
       />

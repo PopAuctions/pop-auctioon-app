@@ -587,6 +587,11 @@
       "verifyFailed": "Error al verificar código"
     },
     "article": {
+      "availableListLoadFailed": "Error al obtener los artículos",
+      "ownershipNotFound": "Artículo no encontrado",
+      "ownershipRequestFailed": "No se pudo procesar la solicitud",
+      "wonAuctionIdInvalid": "ID de subasta inválido",
+      "wonAuctionIdRequired": "El ID de la subasta es requerido",
       "followedListLoadFailed": "Error al obtener los artículos seguidos",
       "followedListUserMissing": "No hay usuario",
       "followIdsUserInvalid": "Usuario inválido",

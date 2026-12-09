@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { sentryErrorReport } from '@/lib/error/sentry-error-report';
 import { ActionResponse, RequestStatus } from '@/types/types';
@@ -9,11 +10,11 @@ const USER_FOLLOW_INFO_LOAD_ERROR =
 
 export const useGetArticlesUserFollows = (): ActionResponse<
   number[],
-  MessageKey
+  string
 > => {
   const [followedArticles, setFollowedArticles] = useState<number[]>([]);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const getUserFollows = useCallback(async () => {
@@ -26,9 +27,9 @@ export const useGetArticlesUserFollows = (): ActionResponse<
       if (res.error) {
         setStatus('error');
         setFollowedArticles([]);
-        setErrorMessage(res.messageCode ?? USER_FOLLOW_INFO_LOAD_ERROR);
+        setErrorMessage(getApiErrorMessage(res, USER_FOLLOW_INFO_LOAD_ERROR));
         return {
-          message: USER_FOLLOW_INFO_LOAD_ERROR,
+          message: getApiErrorMessage(res, USER_FOLLOW_INFO_LOAD_ERROR),
         };
       }
 

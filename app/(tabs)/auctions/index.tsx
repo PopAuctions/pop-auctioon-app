@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import React, { useCallback } from 'react';
 import { View, ScrollView } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -13,7 +14,12 @@ import { Divider } from '@/components/ui/Divider';
 import { useHideWhileStackBuilds } from '@/hooks/useHideWhileStackBuilds';
 
 export default function IndexScreen() {
-  const { data: auctions, status, refetch } = useAuctionsCalendar();
+  const {
+    data: auctions,
+    status,
+    refetch,
+    errorMessage,
+  } = useAuctionsCalendar();
   const { t, locale } = useTranslation();
   const shouldHide = useHideWhileStackBuilds();
 
@@ -43,7 +49,11 @@ export default function IndexScreen() {
   if (status === REQUEST_STATUS.error) {
     return (
       <CustomError
-        customMessage={t('commonErrors.auctionsLoadFailed')}
+        customMessage={
+          errorMessage
+            ? formatApiDisplayMessage(errorMessage, { locale })
+            : t('commonErrors.auctionsLoadFailed')
+        }
         refreshRoute='/(tabs)/auctions'
       />
     );

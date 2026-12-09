@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { REQUEST_STATUS } from '@/constants';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
@@ -14,10 +15,10 @@ export const useGetArticleComments = ({
 }: {
   articleId: string;
   auctionId: string;
-}): ActionResponse<Comment[] | null, MessageKey> => {
+}): ActionResponse<Comment[] | null, string> => {
   const [comments, setComments] = useState<Comment[]>([]);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchComments = useCallback(async () => {
@@ -29,9 +30,9 @@ export const useGetArticleComments = ({
 
     if (res.error) {
       setStatus(REQUEST_STATUS.error);
-      setErrorMessage(COMMENTS_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, COMMENTS_LOAD_ERROR));
       return {
-        message: COMMENTS_LOAD_ERROR,
+        message: getApiErrorMessage(res, COMMENTS_LOAD_ERROR),
       };
     }
 

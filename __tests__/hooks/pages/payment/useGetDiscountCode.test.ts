@@ -52,6 +52,7 @@ describe('useGetDiscountCode', () => {
     expect(validationResult).toEqual({
       isValid: true,
       data: { code: 'SUMMER20', amount: 50 },
+      error: null,
     });
 
     expect(result.current.status).toBe(REQUEST_STATUS.success);
@@ -106,6 +107,7 @@ describe('useGetDiscountCode', () => {
     expect(validationResult).toEqual({
       isValid: false,
       data: null,
+      error: 'errors.discountCode.notFound',
     });
 
     expect(result.current.status).toBe(REQUEST_STATUS.error);
@@ -130,6 +132,7 @@ describe('useGetDiscountCode', () => {
     expect(validationResult).toEqual({
       isValid: false,
       data: null,
+      error: 'screens.payments.invalidDiscountCode',
     });
 
     expect(result.current.status).toBe(REQUEST_STATUS.error);
@@ -153,6 +156,7 @@ describe('useGetDiscountCode', () => {
     expect(validationResult).toEqual({
       isValid: false,
       data: null,
+      error: 'errors.discountCode.validationFailed',
     });
 
     expect(result.current.status).toBe(REQUEST_STATUS.error);
@@ -182,4 +186,29 @@ describe('useGetDiscountCode', () => {
   // Test removed - isValidating transitions happen too fast to test reliably
 
   // Test removed - causes unmount issues
+  it('returns the error of each attempt without waiting for React state', async () => {
+    mockSecureGet.mockResolvedValueOnce({
+      status: 0,
+      error: { es: 'Sin conexión', en: 'No connection' },
+      messageCode: 'errors.server.connection',
+    });
+    mockSecureGet.mockResolvedValueOnce({
+      status: 400,
+      error: { es: 'Ya usado', en: 'Already used' },
+      messageCode: 'errors.discountCode.alreadyUsed',
+    });
+    const { result } = renderHook(() => useGetDiscountCode());
+    const validate = result.current.validateCode;
+    await act(async () => {
+      expect(await validate('FIRST')).toMatchObject({
+        isValid: false,
+        error: 'errors.server.connection',
+      });
+      expect(await validate('SECOND')).toMatchObject({
+        isValid: false,
+        error: 'errors.discountCode.alreadyUsed',
+      });
+    });
+    expect(result.current.errorMessage).toBe('errors.discountCode.alreadyUsed');
+  });
 });

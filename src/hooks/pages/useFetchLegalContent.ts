@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { ActionResponse, RequestStatus, LegalContentData } from '@/types/types';
 import { useSecureApi } from '../api/useSecureApi';
 import { useCallback, useEffect, useState } from 'react';
@@ -18,11 +19,11 @@ const LEGAL_CONTENT_LOAD_ERROR =
  */
 export const useFetchLegalContent = (): ActionResponse<
   LegalContentData | null,
-  MessageKey
+  string
 > => {
   const [data, setData] = useState<LegalContentData | null>(null);
   const [status, setStatus] = useState<RequestStatus>('loading');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchLegalContent = useCallback(async () => {
@@ -35,7 +36,7 @@ export const useFetchLegalContent = (): ActionResponse<
 
       if (response.error) {
         setStatus('error');
-        setErrorMessage(response.messageCode ?? LEGAL_CONTENT_LOAD_ERROR);
+        setErrorMessage(getApiErrorMessage(response, LEGAL_CONTENT_LOAD_ERROR));
         return;
       }
 

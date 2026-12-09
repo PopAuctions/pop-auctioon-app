@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 /**
  * Hook para gestionar la conexión y estado del ChatRoom de AWS IVS
  * Maneja la inicialización, conexión, eventos y limpieza del chat
@@ -43,7 +44,7 @@ export const useChatRoom = ({
   const [connectionState, setConnectionState] =
     useState<ConnectionState>('disconnected');
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedPost } = useSecureApi();
   const isInitializing = useRef(false);
 
@@ -69,7 +70,7 @@ export const useChatRoom = ({
 
         if (response.error) {
           setStatus('error');
-          setErrorMessage(response.messageCode ?? NETWORK_ERROR);
+          setErrorMessage(getApiErrorMessage(response, NETWORK_ERROR));
           Sentry.captureException(
             `CHAT_TOKEN_ERROR: ${JSON.stringify(response.error)} | auctionId: ${auctionId}`
           );

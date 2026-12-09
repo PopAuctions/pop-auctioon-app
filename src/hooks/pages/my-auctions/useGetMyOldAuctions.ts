@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useCallback, useEffect, useState } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
@@ -24,12 +25,12 @@ const DEFAULT_PAGE_SIZE = 3;
 
 export const useGetMyOldAuctions = (): ActionResponse<
   Auction[] | null,
-  MessageKey
+  string
 > &
   UseGetMyOldAuctionsResponse => {
   const [auctions, setAuctions] = useState<Auction[] | null>(null);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const [page, setPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
@@ -48,12 +49,12 @@ export const useGetMyOldAuctions = (): ActionResponse<
 
       if (!res || res.error) {
         setStatus('error');
-        setErrorMessage(AUCTIONS_LOAD_ERROR);
+        setErrorMessage(getApiErrorMessage(res, AUCTIONS_LOAD_ERROR));
         setAuctions(null);
         setTotalItems(0);
 
         return {
-          message: AUCTIONS_LOAD_ERROR,
+          message: getApiErrorMessage(res, AUCTIONS_LOAD_ERROR),
         };
       }
 

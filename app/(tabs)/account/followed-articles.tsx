@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { ScrollView, View } from 'react-native';
 import { useTranslation } from '@/hooks/i18n/useTranslation';
 import { CustomText } from '@/components/ui/CustomText';
@@ -31,7 +32,7 @@ export default function FollowedArticlesScreen() {
     return (
       <View className='flex-1 items-center justify-center'>
         <CustomText type='h2'>
-          {errorMessage ? t(errorMessage) : undefined}
+          {errorMessage ? formatApiDisplayMessage(errorMessage) : undefined}
         </CustomText>
       </View>
     );

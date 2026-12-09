@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useCallback, useEffect, useState } from 'react';
 import { REQUEST_STATUS } from '@/constants';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
@@ -9,11 +10,11 @@ const UPCOMING_AUCTIONS_LOAD_ERROR =
 
 export const useFetchUpcomingAuctions = (): ActionResponse<
   Auction[],
-  MessageKey
+  string
 > => {
   const [auctions, setUpcomingAuctions] = useState<Auction[]>([]);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchUpcomingAuctions = useCallback(async () => {
@@ -24,9 +25,9 @@ export const useFetchUpcomingAuctions = (): ActionResponse<
 
     if (res.error) {
       setStatus(REQUEST_STATUS.error);
-      setErrorMessage(UPCOMING_AUCTIONS_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, UPCOMING_AUCTIONS_LOAD_ERROR));
       return {
-        message: UPCOMING_AUCTIONS_LOAD_ERROR,
+        message: getApiErrorMessage(res, UPCOMING_AUCTIONS_LOAD_ERROR),
       };
     }
 

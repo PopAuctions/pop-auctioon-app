@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { REQUEST_STATUS } from '@/constants';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import {
@@ -17,14 +18,14 @@ const OFFERS_UPDATED =
   'offer.listUpdatedSuccessfully' as const satisfies MessageKey;
 
 export const useGetMyOnlineStoreLatestOffers = (): Omit<
-  ActionResponse<ArticleSecondChanceWithOffers[], MessageKey>,
+  ActionResponse<ArticleSecondChanceWithOffers[], string>,
   'refetch'
 > & {
-  refetch: () => RefetchReturn<MessageKey>;
+  refetch: () => RefetchReturn<string>;
 } => {
   const [article, setArticle] = useState<ArticleSecondChanceWithOffers[]>([]);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchArticle = useCallback(async () => {
@@ -37,9 +38,9 @@ export const useGetMyOnlineStoreLatestOffers = (): Omit<
     if (res.error) {
       console.log(res.error);
       setStatus(REQUEST_STATUS.error);
-      setErrorMessage(OFFERS_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, OFFERS_LOAD_ERROR));
       return {
-        message: OFFERS_LOAD_ERROR,
+        message: getApiErrorMessage(res, OFFERS_LOAD_ERROR),
       };
     }
 
@@ -68,7 +69,7 @@ export const useGetMyOnlineStoreLatestOffers = (): Omit<
 
     if (res.error || !res.data) {
       return {
-        message: OFFERS_REFRESH_ERROR,
+        message: getApiErrorMessage(res, OFFERS_REFRESH_ERROR),
       };
     }
 

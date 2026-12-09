@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useEffect, useState, useCallback } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { sentryErrorReport } from '@/lib/error/sentry-error-report';
@@ -21,15 +22,12 @@ const BILLING_DELETE_UNEXPECTED =
   'errors.billing.deleteUnexpected' as const satisfies MessageKey;
 
 // ==================== GET BILLING ====================
-export const useGetBilling = (): ActionResponse<
-  UserBillingInfo[],
-  MessageKey
-> & {
+export const useGetBilling = (): ActionResponse<UserBillingInfo[], string> & {
   refetch: () => Promise<void>;
 } => {
   const [data, setData] = useState<UserBillingInfo[]>([]);
   const [status, setStatus] = useState<RequestStatus>('loading');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchBilling = useCallback(async (): Promise<void> => {
@@ -44,7 +42,7 @@ export const useGetBilling = (): ActionResponse<
       if (response.error) {
         console.error('ERROR_LOAD_BILLING', response.error);
         setStatus('error');
-        setErrorMessage(response.messageCode ?? BILLING_LOAD_FAILED);
+        setErrorMessage(getApiErrorMessage(response, BILLING_LOAD_FAILED));
         return;
       }
 
@@ -84,11 +82,11 @@ export const useGetBilling = (): ActionResponse<
 };
 
 // ==================== CREATE BILLING ====================
-export const useCreateBilling = (): ActionResponse<null, MessageKey> & {
+export const useCreateBilling = (): ActionResponse<null, string> & {
   createBilling: (data: BillingSchemaType) => Promise<void>;
 } => {
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { securePost } = useSecureApi();
 
   const createBilling = async (data: BillingSchemaType): Promise<void> => {
@@ -104,7 +102,9 @@ export const useCreateBilling = (): ActionResponse<null, MessageKey> & {
       if (response.error) {
         console.error('ERROR_CREATE_BILLING', response.error);
         setStatus('error');
-        setErrorMessage(response.messageCode ?? BILLING_CREATE_UNEXPECTED);
+        setErrorMessage(
+          getApiErrorMessage(response, BILLING_CREATE_UNEXPECTED)
+        );
         return;
       }
 
@@ -133,11 +133,11 @@ export const useCreateBilling = (): ActionResponse<null, MessageKey> & {
 };
 
 // ==================== UPDATE BILLING ====================
-export const useUpdateBilling = (): ActionResponse<null, MessageKey> & {
+export const useUpdateBilling = (): ActionResponse<null, string> & {
   updateBilling: (id: string, data: BillingSchemaType) => Promise<void>;
 } => {
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { securePatch } = useSecureApi();
 
   const updateBilling = async (
@@ -156,7 +156,9 @@ export const useUpdateBilling = (): ActionResponse<null, MessageKey> & {
       if (response.error) {
         console.error('ERROR_UPDATE_BILLING', response.error);
         setStatus('error');
-        setErrorMessage(response.messageCode ?? BILLING_UPDATE_UNEXPECTED);
+        setErrorMessage(
+          getApiErrorMessage(response, BILLING_UPDATE_UNEXPECTED)
+        );
         return;
       }
 
@@ -185,16 +187,16 @@ export const useUpdateBilling = (): ActionResponse<null, MessageKey> & {
 };
 
 // ==================== DELETE BILLING ====================
-export const useDeleteBilling = (): ActionResponse<null, MessageKey> & {
-  deleteBilling: (id: string) => Promise<{ error: MessageKey | null }>;
+export const useDeleteBilling = (): ActionResponse<null, string> & {
+  deleteBilling: (id: string) => Promise<{ error: string | null }>;
 } => {
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureDelete } = useSecureApi();
 
   const deleteBilling = async (
     id: string
-  ): Promise<{ error: MessageKey | null }> => {
+  ): Promise<{ error: string | null }> => {
     try {
       setStatus('loading');
       setErrorMessage(null);
@@ -206,7 +208,7 @@ export const useDeleteBilling = (): ActionResponse<null, MessageKey> & {
       if (response.error) {
         console.error('ERROR_DELETE_BILLING', response.error);
         setStatus('error');
-        const message = response.messageCode ?? BILLING_DELETE_UNEXPECTED;
+        const message = getApiErrorMessage(response, BILLING_DELETE_UNEXPECTED);
         setErrorMessage(message);
         return { error: message };
       }

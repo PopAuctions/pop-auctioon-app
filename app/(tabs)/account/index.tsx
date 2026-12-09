@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import Account from './account-user';
 import { useAuthNavigation } from '@/hooks/auth/useAuthNavigation';
 import { useGetCurrentUser } from '@/hooks/pages/user/useGetCurrentUser';
@@ -10,7 +11,7 @@ import { useGetUnreadUserNotifications } from '@/hooks/pages/notifications/useGe
 import { useTranslation } from '@/hooks/i18n/useTranslation';
 
 export default function AccountTab() {
-  const { t, locale } = useTranslation();
+  const { locale } = useTranslation();
   const {
     data: currentUser,
     status,
@@ -51,7 +52,11 @@ export default function AccountTab() {
   if (status === REQUEST_STATUS.error || !currentUser) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage, { locale }) : undefined}
+        customMessage={
+          errorMessage
+            ? formatApiDisplayMessage(errorMessage, { locale })
+            : undefined
+        }
         refreshRoute='/(tabs)/account'
       />
     );

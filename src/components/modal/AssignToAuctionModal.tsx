@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, TextInput, View } from 'react-native';
 import { FontAwesomeIcon } from '@/components/ui/FontAwesomeIcon';
@@ -117,7 +118,7 @@ export function AssignToAuctionModal({
                   type='body'
                   className='mb-2 rounded-md bg-red-100 p-2 text-sm text-red-700'
                 >
-                  {t(errorMessage, { locale })}
+                  {formatApiDisplayMessage(errorMessage, { locale })}
                 </CustomText>
               )}
 

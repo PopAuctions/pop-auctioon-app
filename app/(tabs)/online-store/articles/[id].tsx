@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { View, Text, ScrollView } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { ARTICLE_BRANDS_LABELS, REQUEST_STATUS } from '@/constants';
@@ -37,7 +38,9 @@ export default function ArticlesDetailScreen() {
   if (status === REQUEST_STATUS.error || !onlineStoreArticle) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage) : undefined}
+        customMessage={
+          errorMessage ? formatApiDisplayMessage(errorMessage) : undefined
+        }
         refreshRoute={`/(tabs)/online-store/articles/${id}`}
       />
     );

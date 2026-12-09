@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { REQUEST_STATUS } from '@/constants';
 import { AuctionStatus } from '@/constants/auctions';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
@@ -20,12 +21,12 @@ export const useGetLiveAuction = ({
 }: {
   auctionId: string;
   validateIsLive?: boolean;
-}): ActionResponse<FetchLiveAuctionResponse | null, MessageKey> & {
+}): ActionResponse<FetchLiveAuctionResponse | null, string> & {
   refetch: () => Promise<void>;
 } => {
   const [auction, setAuction] = useState<FetchLiveAuctionResponse | null>(null);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchLiveAuction = useCallback(async () => {
@@ -40,9 +41,9 @@ export const useGetLiveAuction = ({
 
       if (res.error) {
         setStatus(REQUEST_STATUS.error);
-        setErrorMessage(res.messageCode ?? LIVE_AUCTION_NOT_FOUND_ERROR);
+        setErrorMessage(getApiErrorMessage(res, LIVE_AUCTION_NOT_FOUND_ERROR));
         return {
-          message: res.messageCode ?? LIVE_AUCTION_NOT_FOUND_ERROR,
+          message: getApiErrorMessage(res, LIVE_AUCTION_NOT_FOUND_ERROR),
         };
       }
 
@@ -93,7 +94,7 @@ export const useGetLiveAuction = ({
       if (res.error) {
         setAuction(liveAuction ?? null);
         setStatus(REQUEST_STATUS.error);
-        setErrorMessage(res.messageCode ?? LIVE_AUCTION_NOT_FOUND_ERROR);
+        setErrorMessage(getApiErrorMessage(res, LIVE_AUCTION_NOT_FOUND_ERROR));
         return;
       }
 

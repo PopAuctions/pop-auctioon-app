@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { useEffect, useRef, useState } from 'react';
 import { View, ScrollView, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -143,7 +144,9 @@ export default function EditAuctionArticleScreen() {
   if (status === REQUEST_STATUS.error || !article) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage) : undefined}
+        customMessage={
+          errorMessage ? formatApiDisplayMessage(errorMessage) : undefined
+        }
         refreshRoute={`/(tabs)/auctioneer/my-auctions/${auctionId}/edit-article/${articleId}`}
       />
     );

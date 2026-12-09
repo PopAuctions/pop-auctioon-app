@@ -103,9 +103,7 @@ describe('useFetchCommissions', () => {
         expect(result.current.status).toBe('error');
       });
 
-      expect(result.current.errorMessage).toBe(
-        'errors.payment.commissionLoadFailed'
-      );
+      expect(result.current.errorMessage).toBe('Error fetching commission');
       expect(result.current.data).toBe(0);
     });
 

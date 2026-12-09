@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import React, { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -39,7 +40,9 @@ export default function MyOldAuctionsScreen() {
   if (status === REQUEST_STATUS.error || auctions === null) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage) : undefined}
+        customMessage={
+          errorMessage ? formatApiDisplayMessage(errorMessage) : undefined
+        }
         refreshRoute='/(tabs)/auctioneer/my-auctions/old'
       />
     );

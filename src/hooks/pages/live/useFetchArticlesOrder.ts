@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import type {
@@ -22,10 +23,10 @@ export const useFetchArticlesOrder = ({
 }: {
   articlesOrderKey: string;
   locale: Lang;
-}): ActionResponse<CustomArticleLiveAuto[], MessageKey> => {
+}): ActionResponse<CustomArticleLiveAuto[], string> => {
   const [articles, setArticles] = useState<CustomArticleLiveAuto[]>([]);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
   const { callToast } = useToast(locale);
   const fetchedKeyRef = useRef<string | null>(null);
@@ -40,15 +41,15 @@ export const useFetchArticlesOrder = ({
     if (res.error) {
       callToast({
         variant: 'error',
-        description: ARTICLES_LOAD_RETRY_ERROR,
+        description: getApiErrorMessage(res, ARTICLES_LOAD_RETRY_ERROR),
         actionLabel: t('commonErrors.retryButton', { locale }),
         onAction: fetchArticlesOrder,
         durationMs: 7000,
       });
       setStatus('error');
-      setErrorMessage(ARTICLES_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, ARTICLES_LOAD_ERROR));
       return {
-        message: ARTICLES_LOAD_ERROR,
+        message: getApiErrorMessage(res, ARTICLES_LOAD_ERROR),
       };
     }
 

@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useCallback, useEffect, useState } from 'react';
 import { REQUEST_STATUS } from '@/constants';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
@@ -9,11 +10,11 @@ const MOST_VIEWED_ARTICLES_LOAD_ERROR =
 
 export const useFetchMostViewedArticles = (): ActionResponse<
   SimpleArticle[],
-  MessageKey
+  string
 > => {
   const [articles, setArticles] = useState<SimpleArticle[]>([]);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchMostViewedArticles = useCallback(async () => {
@@ -24,9 +25,9 @@ export const useFetchMostViewedArticles = (): ActionResponse<
 
     if (res.error) {
       setStatus(REQUEST_STATUS.error);
-      setErrorMessage(MOST_VIEWED_ARTICLES_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, MOST_VIEWED_ARTICLES_LOAD_ERROR));
       return {
-        message: MOST_VIEWED_ARTICLES_LOAD_ERROR,
+        message: getApiErrorMessage(res, MOST_VIEWED_ARTICLES_LOAD_ERROR),
       };
     }
 

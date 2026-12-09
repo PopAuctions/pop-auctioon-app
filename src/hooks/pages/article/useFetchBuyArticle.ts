@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useState, useCallback, useEffect } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
@@ -29,11 +30,11 @@ export const useFetchBuyArticle = ({
   articleId,
 }: UseFetchBuyArticleProps): ActionResponse<
   BuyArticleResponse | null,
-  MessageKey
+  string
 > => {
   const [data, setData] = useState<BuyArticleResponse | null>(null);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchBuyArticle = useCallback(async (): Promise<void> => {
@@ -53,7 +54,7 @@ export const useFetchBuyArticle = ({
 
       if (response.error) {
         setStatus(REQUEST_STATUS.error);
-        setErrorMessage(response.messageCode ?? BUY_ARTICLE_LOAD_FAILED);
+        setErrorMessage(getApiErrorMessage(response, BUY_ARTICLE_LOAD_FAILED));
         return;
       }
 

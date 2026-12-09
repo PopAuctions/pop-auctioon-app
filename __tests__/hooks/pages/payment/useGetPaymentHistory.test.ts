@@ -100,9 +100,7 @@ describe('useGetPaymentHistory', () => {
     });
 
     expect(result.current.data).toEqual([]);
-    expect(result.current.errorMessage).toBe(
-      'errors.payment.historyLoadFailed'
-    );
+    expect(result.current.errorMessage).toBe('Error loading payment history');
   });
 
   it('should handle empty array response', async () => {

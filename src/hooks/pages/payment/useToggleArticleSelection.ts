@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 /**
  * Hook para toggle de selección de artículos en checkout
  * Actualiza el estado del artículo en UserArticlesWon entre DRAFT (seleccionado) y NOT_PAID (deseleccionado)
@@ -11,7 +12,6 @@
 import { useState } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
-import type { MessageKey } from '@/i18n';
 
 interface ToggleArticleSelectionParams {
   articleId: number;
@@ -20,13 +20,13 @@ interface ToggleArticleSelectionParams {
 
 interface ToggleArticleSelectionResult {
   success: boolean;
-  error: MessageKey | null;
+  error: string | null;
 }
 
 export const useToggleArticleSelection = () => {
   const { securePost } = useSecureApi();
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<MessageKey | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   /**
    * Toggle selección de artículo (DRAFT <-> NOT_PAID)
@@ -49,8 +49,10 @@ export const useToggleArticleSelection = () => {
       });
 
       if (response.error) {
-        const messageKey =
-          response.messageCode ?? 'errors.article.toggleWonUpdateFailed';
+        const messageKey = getApiErrorMessage(
+          response,
+          'errors.article.toggleWonUpdateFailed'
+        );
         setError(messageKey);
         return { success: false, error: messageKey };
       }

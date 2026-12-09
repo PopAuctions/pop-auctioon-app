@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CustomError } from '@/components/ui/CustomError';
 import { Loading } from '@/components/ui/Loading';
@@ -21,7 +22,11 @@ export default function MyStorePayoutsScreen() {
   if (status === REQUEST_STATUS.error || !data) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage, { locale }) : undefined}
+        customMessage={
+          errorMessage
+            ? formatApiDisplayMessage(errorMessage, { locale })
+            : undefined
+        }
         refreshRoute='/(tabs)/auctioneer/my-store/payouts'
       />
     );

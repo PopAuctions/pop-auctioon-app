@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import type { ActionResponse, RequestStatus } from '@/types/types';
@@ -9,13 +10,10 @@ const STORE_COMMISSION_FETCH_FAILED =
 const STORE_COMMISSION_MISSING =
   'errors.store.commissionMissing' as const satisfies MessageKey;
 
-export const useGetMyStoreCommission = (): ActionResponse<
-  number,
-  MessageKey
-> => {
+export const useGetMyStoreCommission = (): ActionResponse<number, string> => {
   const [commission, setCommission] = useState<number>(0);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchStoreCommission = useCallback(async () => {
@@ -27,7 +25,10 @@ export const useGetMyStoreCommission = (): ActionResponse<
 
     if (res.error) {
       setStatus('error');
-      const messageCode = res.messageCode ?? STORE_COMMISSION_FETCH_FAILED;
+      const messageCode = getApiErrorMessage(
+        res,
+        STORE_COMMISSION_FETCH_FAILED
+      );
       setErrorMessage(messageCode);
       return {
         message: messageCode,

@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { Pressable, View } from 'react-native';
 import { euroFormatter } from '@/utils/euroFormatter';
 import { Article, Lang } from '@/types/types';
@@ -13,7 +14,6 @@ import DraggableFlatList, {
 } from 'react-native-draggable-flatlist';
 import { MyAuctionArticlesState } from './MyAuctionArticlesState';
 import { useFetchCommissions } from '@/hooks/components/useFetchCommissions';
-import { t } from '@/i18n';
 
 export const MyAuctionArticles = ({
   lang,
@@ -147,7 +147,9 @@ export const MyAuctionArticles = ({
             isLoading={isLoading}
             status={status}
             errorMessage={
-              errorMessage ? t(errorMessage, { locale: lang }) : null
+              errorMessage
+                ? formatApiDisplayMessage(errorMessage, { locale: lang })
+                : null
             }
             showNoResults={showNoResults}
             texts={{

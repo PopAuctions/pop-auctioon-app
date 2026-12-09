@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useState, useEffect, useCallback } from 'react';
 import type {
   ActionResponse,
@@ -17,17 +18,14 @@ interface AuctionsData {
   next_month: CustomAuction[];
 }
 
-export const useAuctionsCalendar = (): ActionResponse<
-  AuctionsData,
-  MessageKey
-> => {
+export const useAuctionsCalendar = (): ActionResponse<AuctionsData, string> => {
   const [auctions, setAuctions] = useState<AuctionsData>({
     today: [],
     this_month: [],
     next_month: [],
   });
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchAuctions = useCallback(async () => {
@@ -38,9 +36,9 @@ export const useAuctionsCalendar = (): ActionResponse<
 
     if (res.error) {
       setStatus(REQUEST_STATUS.error);
-      setErrorMessage(UPCOMING_AUCTIONS_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, UPCOMING_AUCTIONS_LOAD_ERROR));
       return {
-        message: UPCOMING_AUCTIONS_LOAD_ERROR,
+        message: getApiErrorMessage(res, UPCOMING_AUCTIONS_LOAD_ERROR),
       };
     }
 

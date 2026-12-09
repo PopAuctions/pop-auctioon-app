@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useCallback, useEffect, useState } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import type {
@@ -15,10 +16,10 @@ export const useFetchCurrentArticle = ({
   articleId,
 }: {
   articleId: number;
-}): ActionResponse<CustomArticleLiveAuto | null, MessageKey> => {
+}): ActionResponse<CustomArticleLiveAuto | null, string> => {
   const [article, setArticle] = useState<CustomArticleLiveAuto | null>(null);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchArticle = useCallback(async () => {
@@ -30,9 +31,9 @@ export const useFetchCurrentArticle = ({
 
     if (res.error) {
       setStatus('error');
-      setErrorMessage(CURRENT_ARTICLE_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, CURRENT_ARTICLE_LOAD_ERROR));
       return {
-        message: CURRENT_ARTICLE_LOAD_ERROR,
+        message: getApiErrorMessage(res, CURRENT_ARTICLE_LOAD_ERROR),
       };
     }
 

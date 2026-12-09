@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { ActionResponse, RequestStatus } from '@/types/types';
 import { useSecureApi } from '../api/useSecureApi';
 import { useCallback, useEffect, useState } from 'react';
@@ -17,10 +18,10 @@ interface Auction {
 
 export const useFetchMyAvailableAuctions = (
   shouldFetch = true
-): ActionResponse<Auction[], MessageKey> => {
+): ActionResponse<Auction[], string> => {
   const [data, setData] = useState<Auction[]>([]);
   const [status, setStatus] = useState<RequestStatus>('loading');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchMyAvailableAuctions = useCallback(async () => {
@@ -34,7 +35,7 @@ export const useFetchMyAvailableAuctions = (
       if (response.error) {
         setStatus('error');
         setErrorMessage(
-          response.messageCode ?? AVAILABLE_AUCTIONS_FETCH_FAILED
+          getApiErrorMessage(response, AVAILABLE_AUCTIONS_FETCH_FAILED)
         );
         return;
       }

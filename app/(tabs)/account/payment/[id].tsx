@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import React, { useMemo } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 import { Link, useLocalSearchParams } from 'expo-router';
@@ -59,9 +60,9 @@ export default function PaymentScreen() {
       <CustomError
         customMessage={
           errorMessage
-            ? t(errorMessage, { locale })
+            ? formatApiDisplayMessage(errorMessage, { locale })
             : commissionError
-              ? t(commissionError, { locale })
+              ? formatApiDisplayMessage(commissionError, { locale })
               : undefined
         }
         refreshRoute={`/(tabs)/account/payment/${id}`}

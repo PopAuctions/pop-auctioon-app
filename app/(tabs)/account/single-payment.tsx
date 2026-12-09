@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -91,11 +92,8 @@ export default function SinglePaymentScreen() {
     amount: number;
   } | null>(null);
 
-  const {
-    validateCode,
-    isValidating: isValidatingDiscount,
-    errorMessage: discountErrorMessage,
-  } = useGetDiscountCode();
+  const { validateCode, isValidating: isValidatingDiscount } =
+    useGetDiscountCode();
 
   const paymentTranslations = t('screens.payment');
   const formatter = useMemo(() => euroFormatter(locale, 2), [locale]);
@@ -188,14 +186,12 @@ export default function SinglePaymentScreen() {
     } else {
       callToast({
         variant: 'error',
-        description:
-          discountErrorMessage || 'screens.payments.invalidDiscountCode',
+        description: result.error || 'screens.payments.invalidDiscountCode',
       });
     }
   }, [
     discountCode,
     validateCode,
-    discountErrorMessage,
     callToast,
     formatter,
     paymentDetails.subtotal,
@@ -413,7 +409,11 @@ export default function SinglePaymentScreen() {
   if (articleStatus === REQUEST_STATUS.error) {
     return (
       <CustomError
-        customMessage={articleError ? t(articleError, { locale }) : undefined}
+        customMessage={
+          articleError
+            ? formatApiDisplayMessage(articleError, { locale })
+            : undefined
+        }
         refreshRoute={`/(tabs)/account/single-payment?articleId=${articleId}`}
       />
     );
@@ -423,7 +423,9 @@ export default function SinglePaymentScreen() {
     return (
       <CustomError
         customMessage={
-          storeCountryError ? t(storeCountryError, { locale }) : undefined
+          storeCountryError
+            ? formatApiDisplayMessage(storeCountryError, { locale })
+            : undefined
         }
         refreshRoute={`/(tabs)/account/single-payment?articleId=${articleId}`}
       />
@@ -434,7 +436,9 @@ export default function SinglePaymentScreen() {
     return (
       <CustomError
         customMessage={
-          addressesError ? t(addressesError, { locale }) : undefined
+          addressesError
+            ? formatApiDisplayMessage(addressesError, { locale })
+            : undefined
         }
         refreshRoute={`/(tabs)/account/single-payment?articleId=${articleId}`}
       />

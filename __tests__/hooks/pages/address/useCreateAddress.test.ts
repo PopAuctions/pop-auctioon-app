@@ -77,7 +77,7 @@ describe('useCreateAddress', () => {
       expect(result.current.status).toBe('error');
     });
 
-    expect(result.current.errorMessage).toBe('errors.address.createUnexpected');
+    expect(result.current.errorMessage).toBe('Invalid address data');
   });
 
   it('should handle unexpected error gracefully', async () => {

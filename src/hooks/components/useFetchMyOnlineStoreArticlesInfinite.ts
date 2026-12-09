@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { CustomArticleSecondChance } from '@/types/types';
 import { useSecureApi } from '../api/useSecureApi';
 import { useCallback } from 'react';
@@ -8,7 +9,7 @@ const LIST_LOAD_ERROR =
   'errors.onlineStoreArticle.listLoadFailed' satisfies MessageKey;
 
 type FetchArticlesResult =
-  | { error: MessageKey; data: CustomArticleSecondChance[] }
+  | { error: string; data: CustomArticleSecondChance[] }
   | { error: null; data: CustomArticleSecondChance[] };
 
 export const useFetchMyOnlineStoreArticlesInfinite = () => {
@@ -49,7 +50,7 @@ export const useFetchMyOnlineStoreArticlesInfinite = () => {
 
       if (res.error) {
         return {
-          error: LIST_LOAD_ERROR,
+          error: getApiErrorMessage(res, LIST_LOAD_ERROR),
           data: [],
         };
       }

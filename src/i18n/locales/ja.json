@@ -587,6 +587,11 @@
       "verifyFailed": "コードの検証に失敗しました"
     },
     "article": {
+      "availableListLoadFailed": "商品取得エラー",
+      "ownershipNotFound": "商品が見つかりません",
+      "ownershipRequestFailed": "リクエストを処理できません",
+      "wonAuctionIdInvalid": "オークション ID が無効です",
+      "wonAuctionIdRequired": "オークション ID が必要です",
       "followedListLoadFailed": "フォローされている商品の取得中にエラーが発生しました",
       "followedListUserMissing": "ユーザーが見つかりません",
       "followIdsUserInvalid": "無効なユーザーです",

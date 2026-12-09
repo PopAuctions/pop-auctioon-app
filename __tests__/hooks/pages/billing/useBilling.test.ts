@@ -91,7 +91,7 @@ describe('useGetBilling', () => {
       expect(result.current.status).toBe('error');
     });
 
-    expect(result.current.errorMessage).toBe('errors.billing.loadFailed');
+    expect(result.current.errorMessage).toBe('Error loading billing');
     expect(result.current.data).toEqual([]);
   });
 
@@ -196,7 +196,7 @@ describe('useCreateBilling', () => {
       expect(result.current.status).toBe('error');
     });
 
-    expect(result.current.errorMessage).toBe('errors.billing.createUnexpected');
+    expect(result.current.errorMessage).toBe('Invalid billing data');
   });
 
   it('should handle unexpected error gracefully', async () => {
@@ -266,7 +266,7 @@ describe('useUpdateBilling', () => {
       expect(result.current.status).toBe('error');
     });
 
-    expect(result.current.errorMessage).toBe('errors.billing.updateUnexpected');
+    expect(result.current.errorMessage).toBe('Failed to update billing');
   });
 
   it('should handle unexpected error gracefully', async () => {
@@ -329,7 +329,7 @@ describe('useDeleteBilling', () => {
       expect(result.current.status).toBe('error');
     });
 
-    expect(result.current.errorMessage).toBe('errors.billing.deleteUnexpected');
+    expect(result.current.errorMessage).toBe('Failed to delete billing');
   });
 
   it('should handle unexpected error gracefully', async () => {

@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from '@/hooks/i18n/useTranslation';
@@ -139,7 +140,9 @@ export default function EditStoreScreen() {
     return (
       <CustomError
         customMessage={
-          storeFetchError ? t(storeFetchError, { locale }) : undefined
+          storeFetchError
+            ? formatApiDisplayMessage(storeFetchError, { locale })
+            : undefined
         }
         refreshRoute='/(tabs)/auctioneer/edit'
       />

@@ -330,16 +330,15 @@ describe('useSecureApi - Simple Tests', () => {
       endpoint: '/test-endpoint',
     });
 
-    // Non-JSON responses return data with error, responseText and contentType
+    // A non-JSON body is a failed API response, even with HTTP 200.
     expect(response).toMatchObject({
-      data: {
-        responseText: 'Plain text response',
-        contentType: 'text/plain',
-      },
+      responseText: 'Plain text response',
+      contentType: 'text/plain',
       status: 200,
-      error: undefined,
+      messageCode: 'errors.request.getFailed',
     });
-    expectLocalizedMessage((response.data as { error?: unknown }).error);
+    expect(response.data).toBeUndefined();
+    expectLocalizedMessage(response.error);
   });
 
   // Secure endpoints tests (JWT + API Key)
@@ -690,16 +689,15 @@ describe('useSecureApi - Simple Tests', () => {
 
       const response = await result.current.protectedGet({ endpoint: '/test' });
 
-      // Now returns responseData completo when not ok
+      // Do not return an HTML body as successful application data.
       expect(response).toMatchObject({
-        data: {
-          responseText: longText.substring(0, 200) + '...',
-          contentType: 'text/html',
-        },
+        responseText: longText.substring(0, 200) + '...',
+        contentType: 'text/html',
         status: 200,
-        error: undefined,
+        messageCode: 'errors.request.getFailed',
       });
-      expectLocalizedMessage((response.data as { error?: unknown }).error);
+      expect(response.data).toBeUndefined();
+      expectLocalizedMessage(response.error);
     });
 
     it('should handle error without message property', async () => {
@@ -711,6 +709,173 @@ describe('useSecureApi - Simple Tests', () => {
 
       expect(response.status).toBe(0);
       expectLocalizedMessage(response.error);
+    });
+  });
+  describe('invoice response contract', () => {
+    beforeEach(() => {
+      mockGetSession.mockResolvedValue({
+        data: { session: { access_token: 'token' } },
+      });
+    });
+
+    it('preserves a successful binary invoice and its headers', async () => {
+      const pdf = new ArrayBuffer(8);
+      const headers = { get: () => 'application/pdf' };
+      (global.fetch as jest.Mock).mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers,
+        clone: () => ({}),
+        arrayBuffer: async () => pdf,
+      });
+      const { result } = renderHook(() => useSecureApi());
+      const response = await result.current.secureGet({
+        endpoint: '/invoice',
+        parseJson: false,
+        includeHeaders: true,
+      });
+      expect(response.data).toBe(pdf);
+      expect(response.error).toBeUndefined();
+      expect(response.contentType).toBe('application/pdf');
+      expect(response.headers).toBe(headers);
+    });
+
+    it('reads JSON business errors instead of treating them as a PDF', async () => {
+      (global.fetch as jest.Mock).mockResolvedValueOnce({
+        ok: false,
+        status: 404,
+        headers: { get: () => 'application/json' },
+        clone: () => ({
+          json: async () => ({
+            error: 'Invoice not found',
+            messageCode: 'errors.payout.invoiceNotFound',
+            messageParams: {},
+          }),
+        }),
+      });
+      const { result } = renderHook(() => useSecureApi());
+      const response = await result.current.secureGet({
+        endpoint: '/invoice',
+        parseJson: false,
+      });
+      expect(response.data).toBeUndefined();
+      expect(response.status).toBe(404);
+      expect(response.messageCode).toBe('errors.payout.invoiceNotFound');
+      expectLocalizedMessage(response.error);
+    });
+
+    it('keeps an HTML error diagnostic without displaying HTML as the message', async () => {
+      (global.fetch as jest.Mock).mockResolvedValueOnce({
+        ok: false,
+        status: 502,
+        headers: { get: () => 'text/html' },
+        clone: () => ({
+          json: async () => {
+            throw new Error('Invalid JSON');
+          },
+        }),
+        text: async () => '<html>Bad gateway</html>',
+      });
+      const { result } = renderHook(() => useSecureApi());
+      const response = await result.current.secureGet({
+        endpoint: '/invoice',
+        parseJson: false,
+      });
+      expect(response.data).toBeUndefined();
+      expect(response.responseText).toBe('<html>Bad gateway</html>');
+      expectLocalizedMessage(response.error);
+      expect(response.error?.es).not.toContain('<html>');
+    });
+  });
+  describe('API response contract', () => {
+    function mockPayload(payload: unknown, status = 200) {
+      (global.fetch as jest.Mock).mockResolvedValueOnce({
+        ok: status >= 200 && status < 300,
+        status,
+        json: async () => payload,
+        clone: () => ({
+          json: async () => payload,
+          text: async () => JSON.stringify(payload),
+        }),
+        headers: { get: () => 'application/json' },
+      });
+    }
+
+    it.each([null, 'unexpected text', 42, true])(
+      'rejects invalid JSON envelopes: %p',
+      async (payload) => {
+        mockPayload(payload);
+        const { result } = renderHook(() => useSecureApi());
+        const response = await result.current.protectedGet({
+          endpoint: '/test',
+        });
+        expect(response.data).toBeUndefined();
+        expectLocalizedMessage(response.error);
+        expect(response.messageCode).toBe('errors.request.getFailed');
+      }
+    );
+
+    it.each([200, 400, 401, 403, 404, 409, 422, 429, 500])(
+      'preserves a business error with HTTP %s',
+      async (status) => {
+        mockPayload(
+          {
+            error: {
+              es: 'El artículo ya no está disponible',
+              en: 'Article unavailable',
+            },
+            messageCode: 'future.server.code',
+            success: null,
+            data: null,
+          },
+          status
+        );
+        const { result } = renderHook(() => useSecureApi());
+        const response = await result.current.protectedPost({
+          endpoint: '/test',
+        });
+        expect(response.error?.es).toBe('El artículo ya no está disponible');
+        expect(response.success).toBeUndefined();
+        expect(response.messageCode).toBeUndefined();
+        expect(response.status).toBe(status);
+      }
+    );
+
+    it.each([
+      { payload: [], expected: [] },
+      { payload: [{ id: 1 }], expected: [{ id: 1 }] },
+      { payload: { error: null, data: null }, expected: null },
+      { payload: { error: '', data: { id: 1 } }, expected: { id: 1 } },
+      {
+        payload: { error: null, data: { data: [], total: 0 } },
+        expected: { data: [], total: 0 },
+      },
+      {
+        payload: { success: true, config: { enabled: true } },
+        expected: { success: true, config: { enabled: true } },
+      },
+    ])(
+      'preserves successful endpoint data: $payload',
+      async ({ payload, expected }) => {
+        mockPayload(payload);
+        const { result } = renderHook(() => useSecureApi());
+        const response = await result.current.protectedGet({
+          endpoint: '/test',
+        });
+        expect(response.error).toBeUndefined();
+        expect(response.data).toEqual(expected);
+      }
+    );
+
+    it('does not expose malformed error objects as a language map', async () => {
+      mockPayload(
+        { error: { es: { code: 'invalid' }, detail: 'internal' } },
+        400
+      );
+      const { result } = renderHook(() => useSecureApi());
+      const response = await result.current.protectedGet({ endpoint: '/test' });
+      expectLocalizedMessage(response.error);
+      expect(typeof response.error?.es).toBe('string');
     });
   });
 });

@@ -1,4 +1,4 @@
-import { isMessageKey, t, type MessageKey } from '@/i18n';
+import { getCurrentLocale, isMessageKey, t, type MessageKey } from '@/i18n';
 import { SUPPORTED_LANGUAGES, type Lang } from '@/i18n/locales';
 import type { LangMap } from '@/types/types';
 
@@ -63,9 +63,20 @@ function getLegacyMessage(
 ): LangMap | undefined {
   const legacyMessage = payload[field];
 
-  if (isRecord(legacyMessage)) return legacyMessage as LangMap;
+  if (
+    isRecord(legacyMessage) &&
+    SUPPORTED_LANGUAGES.some(
+      (locale) => typeof legacyMessage[locale] === 'string'
+    )
+  ) {
+    return Object.fromEntries(
+      SUPPORTED_LANGUAGES.filter(
+        (locale) => typeof legacyMessage[locale] === 'string'
+      ).map((locale) => [locale, legacyMessage[locale]])
+    ) as LangMap;
+  }
 
-  if (typeof legacyMessage === 'string') {
+  if (typeof legacyMessage === 'string' && legacyMessage.trim()) {
     return Object.fromEntries(
       SUPPORTED_LANGUAGES.map((locale) => [locale, legacyMessage])
     ) as LangMap;
@@ -102,10 +113,11 @@ export function resolveApiResponseMessage(
   locale: Lang,
   fallback: MessageKey
 ): string {
-  if (response.messageCode) {
+  const metadata = getApiMessageMetadata(response);
+  if (metadata) {
     return String(
-      t(response.messageCode, {
-        ...response.messageParams,
+      t(metadata.messageCode, {
+        ...metadata.messageParams,
         locale,
       })
     );
@@ -118,7 +130,30 @@ export function resolveApiResponseMessage(
     return legacyMessage[locale];
   }
 
-  if (typeof legacyMessage === 'string') return legacyMessage;
+  if (typeof legacyMessage === 'string' && legacyMessage.trim())
+    return legacyMessage;
 
   return String(t(fallback, { locale }));
+}
+
+/** Preserve server text and interpolation parameters when storing an API error. */
+export function getApiErrorMessage(
+  response: Parameters<typeof resolveApiResponseMessage>[0] | undefined,
+  fallback: MessageKey
+): string {
+  const metadata = getApiMessageMetadata(response);
+  if (metadata && Object.keys(metadata.messageParams).length === 0) {
+    return metadata.messageCode;
+  }
+  const locale = getCurrentLocale();
+  const message = resolveApiMessage(response, 'error');
+  return message?.[locale] ?? fallback;
+}
+
+/** API errors can be translated server text or a local fallback key. */
+export function formatApiDisplayMessage(
+  message: string,
+  options?: { locale?: Lang }
+): string {
+  return isMessageKey(message) ? String(t(message, options)) : message;
 }

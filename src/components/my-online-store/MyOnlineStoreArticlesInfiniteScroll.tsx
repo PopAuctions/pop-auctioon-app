@@ -12,7 +12,8 @@ import { useFetchMyOnlineStoreArticlesInfinite } from '@/hooks/components/useFet
 import { Filters } from '@/app/(tabs)/auctioneer/my-online-store';
 import { MyOnlineStoreArticleItem } from './MyOnlineStoreArticleItem';
 import { CustomError } from '../ui/CustomError';
-import { t, type MessageKey } from '@/i18n';
+import { t } from '@/i18n';
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 
 const ITEMS_PER_PAGE = 4;
 
@@ -41,7 +42,7 @@ export const MyOnlineStoreArticlesInfiniteScroll = ({
     useFetchCommissions('online-store');
 
   const [articles, setArticles] = useState<CustomArticleSecondChance[]>([]);
-  const [error, setError] = useState<MessageKey | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
 
@@ -79,6 +80,7 @@ export const MyOnlineStoreArticlesInfiniteScroll = ({
     if (loadingRef.current) return;
 
     syncLoading(true);
+    setError(null);
     syncHasMore(true);
     syncOffset(0);
 
@@ -117,6 +119,7 @@ export const MyOnlineStoreArticlesInfiniteScroll = ({
     if (loadingRef.current || !hasMoreRef.current) return;
 
     syncLoading(true);
+    setError(null);
 
     try {
       const response = await fetchArticles({
@@ -128,6 +131,11 @@ export const MyOnlineStoreArticlesInfiniteScroll = ({
         offset: offsetRef.current,
         limit: ITEMS_PER_PAGE,
       });
+
+      if (response.error) {
+        setError(response.error);
+        return;
+      }
 
       const newData = response?.data ?? [];
 
@@ -203,7 +211,7 @@ export const MyOnlineStoreArticlesInfiniteScroll = ({
   if (error) {
     return (
       <CustomError
-        customMessage={t(error, { locale })}
+        customMessage={formatApiDisplayMessage(error, { locale })}
         refreshRoute='/(tabs)/auctioneer/my-online-store'
       />
     );

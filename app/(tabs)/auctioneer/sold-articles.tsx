@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { ScrollView, View } from 'react-native';
 import { useTranslation } from '@/hooks/i18n/useTranslation';
 import { REQUEST_STATUS } from '@/constants';
@@ -37,7 +38,9 @@ export default function SoldArticlesScreen() {
   if (requestStatus === REQUEST_STATUS.error) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage) : undefined}
+        customMessage={
+          errorMessage ? formatApiDisplayMessage(errorMessage) : undefined
+        }
         refreshRoute='/(tabs)/auctioneer/sold-articles'
       />
     );

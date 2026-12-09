@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useCallback, useEffect, useState } from 'react';
 import { REQUEST_STATUS } from '@/constants';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
@@ -9,11 +10,11 @@ const FEATURED_ARTICLES_LOAD_ERROR =
 
 export const useFetchFeaturedArticles = (): ActionResponse<
   SimpleArticle[],
-  MessageKey
+  string
 > => {
   const [articles, setArticles] = useState<SimpleArticle[]>([]);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchFeaturedArticles = useCallback(async () => {
@@ -24,9 +25,9 @@ export const useFetchFeaturedArticles = (): ActionResponse<
 
     if (res.error) {
       setStatus(REQUEST_STATUS.error);
-      setErrorMessage(FEATURED_ARTICLES_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, FEATURED_ARTICLES_LOAD_ERROR));
       return {
-        message: FEATURED_ARTICLES_LOAD_ERROR,
+        message: getApiErrorMessage(res, FEATURED_ARTICLES_LOAD_ERROR),
       };
     }
 

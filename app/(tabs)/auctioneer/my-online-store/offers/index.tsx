@@ -8,7 +8,7 @@ import { useFetchCommissions } from '@/hooks/components/useFetchCommissions';
 import { useGetMyStoreCommission } from '@/hooks/pages/store/useGetMyStoreCommission';
 import { useGetMyOnlineStoreLatestOffers } from '@/hooks/pages/my-online-store/useGetMyOnlineStoreLatestOffers';
 import { LatestArticleOffersCards } from '@/components/my-online-store/LatestArticleOffersCards';
-import { t as translate } from '@/i18n';
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 
 export default function MyOnlineStoreOffersScreen() {
   const { t, locale } = useTranslation();
@@ -44,7 +44,9 @@ export default function MyOnlineStoreOffersScreen() {
           type='h2'
           className='text-center'
         >
-          {errorMessage ? translate(errorMessage, { locale }) : ''}
+          {errorMessage
+            ? formatApiDisplayMessage(errorMessage, { locale })
+            : ''}
         </CustomText>
       </View>
     );

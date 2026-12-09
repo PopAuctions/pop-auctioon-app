@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { sentryErrorReport } from '@/lib/error/sentry-error-report';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
@@ -8,12 +9,12 @@ import type { MessageKey } from '@/i18n';
 const ADDRESSES_LOAD_ERROR =
   'errors.address.loadFailed' as const satisfies MessageKey;
 
-export const useGetAddresses = (): ActionResponse<UserAddress[], MessageKey> & {
+export const useGetAddresses = (): ActionResponse<UserAddress[], string> & {
   refetch: () => Promise<void>;
 } => {
   const [addresses, setAddresses] = useState<UserAddress[]>([]);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchAddresses = useCallback(async () => {
@@ -27,7 +28,7 @@ export const useGetAddresses = (): ActionResponse<UserAddress[], MessageKey> & {
       if (response.error) {
         console.error('ERROR_LOAD_ADDRESSES', response.error);
         setStatus('error');
-        setErrorMessage(response.messageCode ?? ADDRESSES_LOAD_ERROR);
+        setErrorMessage(getApiErrorMessage(response, ADDRESSES_LOAD_ERROR));
         return;
       }
 

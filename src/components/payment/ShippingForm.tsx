@@ -1,3 +1,7 @@
+import {
+  getApiErrorMessage,
+  resolveApiResponseMessage,
+} from '@/i18n/api-message';
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
@@ -92,14 +96,19 @@ export function ShippingForm({
       if (response.error) {
         callToast({
           variant: 'error',
-          description: response.messageCode ?? SHIPPING_UPDATE_FAILED,
+          description: getApiErrorMessage(response, SHIPPING_UPDATE_FAILED),
         });
         return;
       }
 
       callToast({
         variant: 'success',
-        description: response.messageCode ?? SHIPPING_UPDATED,
+        description: resolveApiResponseMessage(
+          response,
+          'success',
+          locale,
+          SHIPPING_UPDATED
+        ),
       });
     } finally {
       setIsLoading(false);

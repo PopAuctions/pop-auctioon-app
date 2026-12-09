@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -216,7 +217,7 @@ export default function LiveAuctionScreen() {
           refreshRoute={`/(tabs)/auctions/live/${auctionId}`}
           customMessage={
             errorMessage
-              ? t(errorMessage, { locale })
+              ? formatApiDisplayMessage(errorMessage, { locale })
               : t('commonErrors.liveAuctionInfoLoadFailed')
           }
         />

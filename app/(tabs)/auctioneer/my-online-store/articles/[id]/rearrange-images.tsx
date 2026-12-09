@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
@@ -16,7 +17,7 @@ const NO_IMAGE_ORDER_CHANGES =
 
 export default function MyOnlineStoreArticleRearrangeImagesScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t, locale } = useTranslation();
+  const { locale } = useTranslation();
   const [isSaving, setIsSaving] = useState(false);
   const { callToast } = useToast(locale);
 
@@ -41,7 +42,9 @@ export default function MyOnlineStoreArticleRearrangeImagesScreen() {
   ) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage) : undefined}
+        customMessage={
+          errorMessage ? formatApiDisplayMessage(errorMessage) : undefined
+        }
         refreshRoute={`/(tabs)/auctioneer/my-online-store/articles/${articleId}/rearrange-images`}
       />
     );

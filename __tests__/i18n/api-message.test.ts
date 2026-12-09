@@ -1,5 +1,8 @@
+import { changeLocale, getCurrentLocale, t } from '@/i18n';
 import {
   getApiMessageMetadata,
+  getApiErrorMessage,
+  formatApiDisplayMessage,
   resolveApiMessage,
   resolveApiResponseMessage,
 } from '@/i18n/api-message';
@@ -400,5 +403,77 @@ describe('API error display fallbacks', () => {
         'errors.auth.signupFailed'
       )
     ).toBe('Error al conectar con el servidor');
+  });
+});
+
+describe('API messages at display boundaries', () => {
+  const initialLocale = getCurrentLocale();
+  afterEach(() => changeLocale(initialLocale));
+
+  it.each(SUPPORTED_LANGUAGES)(
+    'preserves unknown server messages in %s',
+    (locale) => {
+      changeLocale(locale);
+      const message = getApiErrorMessage(
+        { error: { es: 'Servidor ES', en: 'Server EN', ja: 'サーバー JA' } },
+        'errors.unexpected'
+      );
+      expect(formatApiDisplayMessage(message, { locale })).toBe(
+        { es: 'Servidor ES', en: 'Server EN', ja: 'サーバー JA' }[locale]
+      );
+    }
+  );
+
+  it.each(SUPPORTED_LANGUAGES)(
+    'keeps message parameters through state and display in %s',
+    (locale) => {
+      changeLocale(locale);
+      const message = getApiErrorMessage(
+        {
+          error: {},
+          messageCode: 'errors.otp.cooldown',
+          messageParams: { seconds: 37 },
+        },
+        'errors.unexpected'
+      );
+      expect(formatApiDisplayMessage(message, { locale })).toBe(
+        t('errors.otp.cooldown', { locale, seconds: 37 })
+      );
+      expect(message).toContain('37');
+    }
+  );
+
+  it.each([
+    'errors.article.availableListLoadFailed',
+    'errors.article.ownershipNotFound',
+    'errors.article.ownershipRequestFailed',
+    'errors.article.wonAuctionIdInvalid',
+    'errors.article.wonAuctionIdRequired',
+  ] as const)(
+    'translates mobile route metadata %s instead of the legacy English text',
+    (messageCode) => {
+      for (const locale of SUPPORTED_LANGUAGES) {
+        const message = resolveApiResponseMessage(
+          { error: 'Legacy English error', messageCode },
+          'error',
+          locale,
+          'errors.unexpected'
+        );
+        expect(message).toBe(t(messageCode, { locale }));
+        expect(message).not.toBe('Legacy English error');
+        expect(message).not.toBe(messageCode);
+      }
+    }
+  );
+
+  it('keeps local keys translatable and rejects malformed legacy messages', () => {
+    const message = getApiErrorMessage(
+      { error: { es: { internal: true } } },
+      'errors.unexpected'
+    );
+    expect(message).toBe('errors.unexpected');
+    expect(formatApiDisplayMessage(message, { locale: 'es' })).toBe(
+      t('errors.unexpected', { locale: 'es' })
+    );
   });
 });

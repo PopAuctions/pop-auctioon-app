@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { sentryErrorReport } from '@/lib/error/sentry-error-report';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
@@ -16,12 +17,12 @@ const COUNTRIES_LOAD_ERROR =
 
 export const useFetchAvailableCountries = (
   locale: Lang
-): ActionResponse<CountryObject[], MessageKey> & {
+): ActionResponse<CountryObject[], string> & {
   refetch: () => Promise<void>;
 } => {
   const [countries, setCountries] = useState<Countries | null>(null);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchCountries = useCallback(async () => {
@@ -35,7 +36,7 @@ export const useFetchAvailableCountries = (
       if (response.error) {
         console.error('ERROR_LOAD_COUNTRIES', response.error);
         setStatus('error');
-        setErrorMessage(response.messageCode ?? COUNTRIES_LOAD_ERROR);
+        setErrorMessage(getApiErrorMessage(response, COUNTRIES_LOAD_ERROR));
         return;
       }
 

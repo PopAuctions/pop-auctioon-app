@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { REQUEST_STATUS } from '@/constants';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
@@ -17,13 +18,13 @@ const NO_NOTIFICATIONS_MESSAGE =
 
 export const useGetUserNotifications = (): ActionResponse<
   DisplayedNotification[],
-  MessageKey
+  string
 > => {
   const [notifications, setNotifications] = useState<DisplayedNotification[]>(
     []
   );
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchUserNotifications = useCallback(async () => {
@@ -35,10 +36,10 @@ export const useGetUserNotifications = (): ActionResponse<
 
     if (res.error) {
       setStatus(REQUEST_STATUS.error);
-      setErrorMessage(NOTIFICATIONS_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, NOTIFICATIONS_LOAD_ERROR));
       setNotifications([]);
       return {
-        message: NOTIFICATIONS_LOAD_ERROR,
+        message: getApiErrorMessage(res, NOTIFICATIONS_LOAD_ERROR),
       };
     }
 
@@ -67,10 +68,10 @@ export const useGetUserNotifications = (): ActionResponse<
     });
 
     if (res.error) {
-      setErrorMessage(NOTIFICATIONS_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, NOTIFICATIONS_LOAD_ERROR));
       setNotifications([]);
       return {
-        message: NOTIFICATIONS_LOAD_ERROR,
+        message: getApiErrorMessage(res, NOTIFICATIONS_LOAD_ERROR),
       };
     }
 

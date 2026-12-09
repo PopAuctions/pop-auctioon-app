@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useCallback, useEffect, useState } from 'react';
 import { REQUEST_STATUS } from '@/constants';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
@@ -13,11 +14,11 @@ const NEWEST_ARTICLES_LOAD_ERROR =
 
 export const useFetchNewestArticlesOnlineStore = (): ActionResponse<
   CustomArticleSecondChance[],
-  MessageKey
+  string
 > => {
   const [articles, setArticles] = useState<CustomArticleSecondChance[]>([]);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchNewestArticles = useCallback(async () => {
@@ -28,9 +29,9 @@ export const useFetchNewestArticlesOnlineStore = (): ActionResponse<
 
     if (res.error) {
       setStatus(REQUEST_STATUS.error);
-      setErrorMessage(NEWEST_ARTICLES_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, NEWEST_ARTICLES_LOAD_ERROR));
       return {
-        message: NEWEST_ARTICLES_LOAD_ERROR,
+        message: getApiErrorMessage(res, NEWEST_ARTICLES_LOAD_ERROR),
       };
     }
 

@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import type { ActionResponse, MyOffers, RequestStatus } from '@/types/types';
@@ -9,13 +10,13 @@ const OFFERS_MADE_LOAD_ERROR =
 
 export const useGetOffersMade = (): ActionResponse<
   MyOffers[] | null,
-  MessageKey
+  string
 > & {
   refetch: () => Promise<void>;
 } => {
   const [offers, setOffers] = useState<MyOffers[] | null>(null);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchOffersMade = useCallback(async () => {
@@ -27,9 +28,9 @@ export const useGetOffersMade = (): ActionResponse<
 
     if (res.error) {
       setStatus('error');
-      setErrorMessage(OFFERS_MADE_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, OFFERS_MADE_LOAD_ERROR));
       return {
-        message: OFFERS_MADE_LOAD_ERROR,
+        message: getApiErrorMessage(res, OFFERS_MADE_LOAD_ERROR),
       };
     }
 

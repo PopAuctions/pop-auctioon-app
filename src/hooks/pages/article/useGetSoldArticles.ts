@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { REQUEST_STATUS } from '@/constants';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
@@ -17,13 +18,13 @@ export const useGetSoldArticles = ({
   status,
 }: { auctionId?: string; status?: string } = {}): ActionResponse<
   CustomPaidArticle[],
-  MessageKey
+  string
 > => {
   const [soldArticle, setSoldArticle] = useState<CustomPaidArticle[]>([]);
   const [requestStatus, setRequestStatus] = useState<RequestStatus>(
     REQUEST_STATUS.idle
   );
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchSoldArticles = useCallback(async () => {
@@ -39,10 +40,10 @@ export const useGetSoldArticles = ({
 
     if (res.error) {
       setRequestStatus(REQUEST_STATUS.error);
-      setErrorMessage(ARTICLES_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, ARTICLES_LOAD_ERROR));
       setSoldArticle([]);
       return {
-        message: ARTICLES_LOAD_ERROR,
+        message: getApiErrorMessage(res, ARTICLES_LOAD_ERROR),
       };
     }
 

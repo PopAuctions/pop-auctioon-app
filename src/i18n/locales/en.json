@@ -587,6 +587,11 @@
       "verifyFailed": "Failed to verify code"
     },
     "article": {
+      "availableListLoadFailed": "Error getting articles",
+      "ownershipNotFound": "Article not found",
+      "ownershipRequestFailed": "Unable to process request",
+      "wonAuctionIdInvalid": "Invalid auction ID",
+      "wonAuctionIdRequired": "Auction ID is required",
       "followedListLoadFailed": "Error getting followed articles",
       "followedListUserMissing": "No user",
       "followIdsUserInvalid": "Invalid user",

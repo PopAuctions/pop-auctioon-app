@@ -1,13 +1,18 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from '@/hooks/i18n/useTranslation';
 
-export default function ErrorLoading() {
+export default function ErrorLoading({ message }: { message?: string }) {
   const { t } = useTranslation();
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{t('errorLoading.title')}</Text>
-      <Text style={styles.subtitle}>{t('errorLoading.fontError')}</Text>
+      <Text style={styles.subtitle}>
+        {message
+          ? formatApiDisplayMessage(message)
+          : t('errorLoading.fontError')}
+      </Text>
     </View>
   );
 }

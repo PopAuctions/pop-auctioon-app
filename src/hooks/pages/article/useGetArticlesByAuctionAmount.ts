@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import {
@@ -17,11 +18,11 @@ type ResponseType = Record<string, AuctionUserWonArticles> | null;
 
 export const useGetArticlesByAuctionAmount = (): ActionResponse<
   number,
-  MessageKey
+  string
 > => {
   const [wonArticle, setWonArticle] = useState<number>(0);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchArticleBids = useCallback(async () => {
@@ -33,10 +34,10 @@ export const useGetArticlesByAuctionAmount = (): ActionResponse<
 
     if (res.error) {
       setStatus('error');
-      setErrorMessage(ARTICLES_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, ARTICLES_LOAD_ERROR));
       setWonArticle(0);
       return {
-        message: ARTICLES_LOAD_ERROR,
+        message: getApiErrorMessage(res, ARTICLES_LOAD_ERROR),
       };
     }
 

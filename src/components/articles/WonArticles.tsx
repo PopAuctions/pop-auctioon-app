@@ -1,3 +1,7 @@
+import {
+  getApiErrorMessage,
+  resolveApiResponseMessage,
+} from '@/i18n/api-message';
 import React, { useMemo, useState } from 'react';
 import { View, SectionList } from 'react-native';
 import { euroFormatter } from '@/utils/euroFormatter';
@@ -81,14 +85,19 @@ export const WonArticles = ({
       if (response.error) {
         callToast({
           variant: 'error',
-          description: REMOVE_ARTICLES_FAILED,
+          description: getApiErrorMessage(response, REMOVE_ARTICLES_FAILED),
         });
         return;
       }
 
       callToast({
         variant: 'success',
-        description: ARTICLES_REMOVED,
+        description: resolveApiResponseMessage(
+          response,
+          'success',
+          lang,
+          ARTICLES_REMOVED
+        ),
       });
 
       refetchArticles?.();

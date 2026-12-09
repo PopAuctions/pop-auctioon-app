@@ -218,7 +218,7 @@ describe('useFetchPaymentConfig', () => {
       expect(result.current.status).toBe('error');
     });
 
-    expect(result.current.errorMessage).toBe('errors.payment.configLoadFailed');
+    expect(result.current.errorMessage).toBe('Server error');
     expect(result.current.data).toEqual({
       commission: 0,
       onlineStoreCommission: 0,

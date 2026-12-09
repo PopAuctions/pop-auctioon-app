@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useCallback, useEffect, useState } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { REQUEST_STATUS } from '@/constants';
@@ -20,11 +21,11 @@ interface FetchSoldArticleResponse {
 
 export const useGetSoldArticle = (
   articleId: string
-): ActionResponse<FetchSoldArticleResponse | null, MessageKey> => {
+): ActionResponse<FetchSoldArticleResponse | null, string> => {
   const [soldArticle, setSoldArticle] =
     useState<FetchSoldArticleResponse | null>(null);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchSoldArticle = useCallback(async () => {
@@ -36,10 +37,10 @@ export const useGetSoldArticle = (
 
     if (res.error) {
       setStatus(REQUEST_STATUS.error);
-      setErrorMessage(ARTICLE_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, ARTICLE_LOAD_ERROR));
       setSoldArticle(null);
       return {
-        message: ARTICLE_LOAD_ERROR,
+        message: getApiErrorMessage(res, ARTICLE_LOAD_ERROR),
       };
     }
 

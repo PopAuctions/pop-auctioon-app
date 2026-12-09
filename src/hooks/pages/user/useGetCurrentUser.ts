@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { sentryErrorReport } from '@/lib/error/sentry-error-report';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
@@ -21,7 +22,7 @@ const USER_LOAD_ERROR = 'errors.user.loadFailed' as const satisfies MessageKey;
 type UserApiErrorResponse = {
   status?: number;
   error?: LangMap;
-  messageCode?: MessageKey;
+  messageCode?: string;
 };
 
 /**
@@ -41,12 +42,12 @@ type UserApiErrorResponse = {
  * }
  * ```
  */
-export const useGetCurrentUser = (): ActionResponse<User | null, MessageKey> & {
+export const useGetCurrentUser = (): ActionResponse<User | null, string> & {
   refetch: () => Promise<void>;
 } => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { locale } = useTranslation();
   const { callToast } = useToast(locale);
   const { secureGet } = useSecureApi();
@@ -101,7 +102,7 @@ export const useGetCurrentUser = (): ActionResponse<User | null, MessageKey> & {
         }
 
         setStatus('error');
-        setErrorMessage(response.messageCode ?? USER_LOAD_ERROR);
+        setErrorMessage(getApiErrorMessage(response, USER_LOAD_ERROR));
 
         // Si el usuario fue eliminado de la BD, cerrar sesión automáticamente
         const isUserNotFound =
@@ -151,7 +152,7 @@ export const useGetCurrentUser = (): ActionResponse<User | null, MessageKey> & {
 
       callToast({
         variant: 'error',
-        description: 'errors.user.refreshFailed',
+        description: getApiErrorMessage(response, 'errors.user.refreshFailed'),
       });
       return;
     }

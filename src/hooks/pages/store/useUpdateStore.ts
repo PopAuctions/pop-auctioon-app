@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useState } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { sentryErrorReport } from '@/lib/error/sentry-error-report';
@@ -57,11 +58,11 @@ export type UpdateProfileData = AuctioneerEditSchemaType &
  * };
  * ```
  */
-export const useUpdateStore = (): ActionResponse<null, MessageKey> & {
+export const useUpdateStore = (): ActionResponse<null, string> & {
   updateStore: (data: UpdateProfileData) => Promise<void>;
 } => {
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { securePatch } = useSecureApi();
 
   const updateStore = async (data: UpdateProfileData): Promise<void> => {
@@ -112,7 +113,9 @@ export const useUpdateStore = (): ActionResponse<null, MessageKey> & {
         if (response.error) {
           console.error('ERROR_UPDATE_STORE', response.error);
           setStatus('error');
-          setErrorMessage(response.messageCode ?? STORE_UPDATE_DATA_ERROR);
+          setErrorMessage(
+            getApiErrorMessage(response, STORE_UPDATE_DATA_ERROR)
+          );
           return;
         }
 
@@ -143,7 +146,9 @@ export const useUpdateStore = (): ActionResponse<null, MessageKey> & {
         if (response.error) {
           console.error('ERROR_UPDATE_STORE', response.error);
           setStatus('error');
-          setErrorMessage(response.messageCode ?? STORE_UPDATE_DATA_ERROR);
+          setErrorMessage(
+            getApiErrorMessage(response, STORE_UPDATE_DATA_ERROR)
+          );
           return;
         }
 

@@ -161,7 +161,11 @@ export default Sentry.wrap(function RootLayout() {
   }, [loaded]);
 
   if (fontError || appVersionError) {
-    return <ErrorLoading />;
+    return (
+      <ErrorLoading
+        message={fontError ? undefined : (appVersionError ?? undefined)}
+      />
+    );
   }
 
   if (!loaded || showSplash) {

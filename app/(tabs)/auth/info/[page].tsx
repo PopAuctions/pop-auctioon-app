@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { View } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { useTranslation } from '@/hooks/i18n/useTranslation';
@@ -112,7 +113,11 @@ export default function InfoScreen() {
     if (status === REQUEST_STATUS.error || !legalContent) {
       return (
         <CustomError
-          customMessage={errorMessage ? t(errorMessage, { locale }) : undefined}
+          customMessage={
+            errorMessage
+              ? formatApiDisplayMessage(errorMessage, { locale })
+              : undefined
+          }
           refreshRoute={`/(tabs)/auth/info/${page}`}
         />
       );
@@ -132,7 +137,9 @@ export default function InfoScreen() {
       return (
         <CustomError
           customMessage={
-            infoErrorMessage ? t(infoErrorMessage, { locale }) : undefined
+            infoErrorMessage
+              ? formatApiDisplayMessage(infoErrorMessage, { locale })
+              : undefined
           }
           refreshRoute={`/(tabs)/auth/info/${page}`}
         />

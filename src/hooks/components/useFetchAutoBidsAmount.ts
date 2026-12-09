@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { ActionResponse, RequestStatus } from '@/types/types';
 import { useSecureApi } from '../api/useSecureApi';
 import { useCallback, useEffect, useState } from 'react';
@@ -13,10 +14,10 @@ const AUTO_BID_DATA_LOAD_ERROR =
 
 export const useFetchAutoBidsAmount = (
   articleId: string
-): ActionResponse<number, MessageKey> => {
+): ActionResponse<number, string> => {
   const [data, setData] = useState<number>(0);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.loading);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchAutoBidsAmount = useCallback(async () => {
@@ -29,7 +30,7 @@ export const useFetchAutoBidsAmount = (
 
       if (response.error) {
         setStatus(REQUEST_STATUS.error);
-        setErrorMessage(response.messageCode ?? AUTO_BID_DATA_LOAD_ERROR);
+        setErrorMessage(getApiErrorMessage(response, AUTO_BID_DATA_LOAD_ERROR));
         return;
       }
 

@@ -70,7 +70,7 @@ describe('useGetAddresses', () => {
     });
 
     expect(result.current.data).toEqual([]);
-    expect(result.current.errorMessage).toBe('errors.address.loadFailed');
+    expect(result.current.errorMessage).toBe('Error loading addresses');
   });
 
   it('should handle empty array response', async () => {

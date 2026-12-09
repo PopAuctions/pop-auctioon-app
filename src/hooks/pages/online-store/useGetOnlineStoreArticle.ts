@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { REQUEST_STATUS } from '@/constants';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import {
@@ -19,16 +20,16 @@ export const useGetOnlineStoreArticle = ({
 }: {
   articleId: number;
 }): Omit<
-  ActionResponse<CustomFullArticleSecondChance | null, MessageKey>,
+  ActionResponse<CustomFullArticleSecondChance | null, string>,
   'refetch'
 > & {
-  refetch: () => RefetchReturn<MessageKey>;
+  refetch: () => RefetchReturn<string>;
 } => {
   const [article, setArticle] = useState<CustomFullArticleSecondChance | null>(
     null
   );
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchArticle = useCallback(async () => {
@@ -39,9 +40,9 @@ export const useGetOnlineStoreArticle = ({
     });
     if (res.error) {
       setStatus(REQUEST_STATUS.error);
-      setErrorMessage(ARTICLE_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, ARTICLE_LOAD_ERROR));
       return {
-        message: ARTICLE_LOAD_ERROR,
+        message: getApiErrorMessage(res, ARTICLE_LOAD_ERROR),
       };
     }
 
@@ -62,7 +63,7 @@ export const useGetOnlineStoreArticle = ({
 
     if (res.error) {
       return {
-        message: ARTICLE_LOAD_ERROR,
+        message: getApiErrorMessage(res, ARTICLE_LOAD_ERROR),
       };
     }
 

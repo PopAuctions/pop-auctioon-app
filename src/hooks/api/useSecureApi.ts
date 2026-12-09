@@ -114,7 +114,13 @@ export const useSecureApi = () => {
           const defaultError = createLocalizedMessage(REQUEST_GET_FAILED);
 
           const getErrorMessage = (data: unknown): LangMap => {
-            return resolveApiMessage(data, 'error') ?? defaultError;
+            const metadata = getApiMessageMetadata(data);
+            return metadata
+              ? createLocalizedMessage(
+                  metadata.messageCode,
+                  metadata.messageParams
+                )
+              : (resolveApiMessage(data, 'error') ?? defaultError);
           };
 
           // 🔹 BINARY / NON-JSON MODE (parseJson === false)
@@ -146,7 +152,7 @@ export const useSecureApi = () => {
               messageMetadata = getApiMessageMetadata(maybeJson);
             } catch {
               try {
-                const textResponse = await responseClone.text();
+                const textResponse = await response.text();
                 const safeText =
                   typeof textResponse === 'string' ? textResponse : '';
                 responseText =
@@ -177,17 +183,32 @@ export const useSecureApi = () => {
             const safeText =
               typeof textResponse === 'string' ? textResponse : '';
 
-            responseData = {
+            return {
+              status: response.status,
               error: defaultError,
+              messageCode: REQUEST_GET_FAILED,
+              messageParams: {},
               responseText:
                 safeText.substring(0, 200) +
                 (safeText.length > 200 ? '...' : ''),
               contentType: response.headers.get('content-type') || 'unknown',
+              ...(includeHeaders ? { headers: response.headers } : {}),
+            };
+          }
+
+          if (responseData === null || typeof responseData !== 'object') {
+            return {
+              status: response.status,
+              error: defaultError,
+              messageCode: REQUEST_GET_FAILED,
+              messageParams: {},
+              ...(includeHeaders ? { headers: response.headers } : {}),
             };
           }
 
           const messageMetadata = getApiMessageMetadata(responseData);
-          const successMessage = response.ok
+          const hasError = !response.ok || Boolean(responseData.error);
+          const successMessage = !hasError
             ? resolveApiMessage(responseData, 'success')
             : undefined;
 
@@ -197,7 +218,7 @@ export const useSecureApi = () => {
               ? responseData
               : responseData.data) as T | undefined,
             status: response.status,
-            error: response.ok ? undefined : getErrorMessage(responseData),
+            error: hasError ? getErrorMessage(responseData) : undefined,
             ...(successMessage ? { success: successMessage } : {}),
             ...(messageMetadata ?? {}),
             ...(includeHeaders ? { headers: response.headers } : {}),
@@ -222,6 +243,8 @@ export const useSecureApi = () => {
       return {
         status: 0,
         error: createLocalizedMessage(SERVER_CONNECTION_FAILED),
+        messageCode: SERVER_CONNECTION_FAILED,
+        messageParams: {},
       };
     },
     []

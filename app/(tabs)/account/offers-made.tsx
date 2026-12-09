@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { useTranslation } from '@/hooks/i18n/useTranslation';
 import { Loading } from '@/components/ui/Loading';
@@ -28,7 +29,9 @@ export default function OffersMadeScreen() {
   if (status === REQUEST_STATUS.error || offers === null) {
     return (
       <CustomError
-        customMessage={errorMessage ? t(errorMessage) : undefined}
+        customMessage={
+          errorMessage ? formatApiDisplayMessage(errorMessage) : undefined
+        }
         refreshRoute='/(tabs)/account/offers-made'
       />
     );

@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from '@/hooks/i18n/useTranslation';
@@ -108,7 +109,11 @@ export default function EditProfileScreen() {
   if (fetchStatus === REQUEST_STATUS.error || !currentUserData) {
     return (
       <CustomError
-        customMessage={fetchError ? t(fetchError, { locale }) : undefined}
+        customMessage={
+          fetchError
+            ? formatApiDisplayMessage(fetchError, { locale })
+            : undefined
+        }
         refreshRoute='/(tabs)/account/edit-profile'
       />
     );

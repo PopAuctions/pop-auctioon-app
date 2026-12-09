@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { ActionResponse, BiddingAmounts, RequestStatus } from '@/types/types';
 import { useCallback, useEffect, useState } from 'react';
@@ -19,13 +20,13 @@ export const useFetchBiddingAmounts = ({
   articleId: number | null;
   currentPrice: number | null;
   startingPrice: number | null;
-}): Omit<ActionResponse<BiddingAmounts | null, MessageKey>, 'refetch'> & {
+}): Omit<ActionResponse<BiddingAmounts | null, string>, 'refetch'> & {
   refetch: (localCurrentPrice: number) => Promise<void>;
 } => {
   const { locale } = useTranslation();
   const [data, setData] = useState<BiddingAmounts | null>(null);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
   const { callToast } = useToast(locale);
 
@@ -45,9 +46,9 @@ export const useFetchBiddingAmounts = ({
 
     if (res.error) {
       setStatus('error');
-      setErrorMessage(PAGE_INFO_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, PAGE_INFO_LOAD_ERROR));
       return {
-        message: PAGE_INFO_LOAD_ERROR,
+        message: getApiErrorMessage(res, PAGE_INFO_LOAD_ERROR),
       };
     }
 
@@ -82,12 +83,12 @@ export const useFetchBiddingAmounts = ({
       if (res.error) {
         callToast({
           variant: 'error',
-          description: BIDDING_AMOUNTS_UPDATE_ERROR,
+          description: getApiErrorMessage(res, BIDDING_AMOUNTS_UPDATE_ERROR),
           actionLabel: t('commonErrors.retryButton', { locale }),
           onAction: () => refetchData(localCurrentPrice),
           durationMs: 7000,
         });
-        setErrorMessage(PAGE_INFO_LOAD_ERROR);
+        setErrorMessage(getApiErrorMessage(res, PAGE_INFO_LOAD_ERROR));
         return;
       }
 

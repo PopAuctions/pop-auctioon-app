@@ -19,7 +19,7 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-it('uses the local success message key and logs out', async () => {
+it('preserves the server success message and logs out', async () => {
   mockSecureDelete.mockResolvedValue({
     data: { en: 'legacy en', es: 'legacy es' },
     error: undefined,
@@ -36,12 +36,12 @@ it('uses the local success message key and logs out', async () => {
   expect(mockForceLogout).toHaveBeenCalledTimes(1);
   expect(mockCallToast).toHaveBeenCalledWith({
     variant: 'success',
-    description: 'account.deletedSuccessfully',
+    description: 'legacy en',
   });
-  expect(response).toEqual({ message: 'account.deletedSuccessfully' });
+  expect(response).toEqual({ message: 'legacy en' });
 });
 
-it('uses the fallback error message key when the API omits one', async () => {
+it('preserves the server error when the API omits a code', async () => {
   mockSecureDelete.mockResolvedValue({
     data: null,
     error: { en: 'error en', es: 'error es' },
@@ -57,9 +57,9 @@ it('uses the fallback error message key when the API omits one', async () => {
   expect(mockForceLogout).not.toHaveBeenCalled();
   expect(mockCallToast).toHaveBeenCalledWith({
     variant: 'error',
-    description: 'errors.server.connection',
+    description: 'error en',
   });
-  expect(response).toEqual({ message: 'errors.server.connection' });
+  expect(response).toEqual({ message: 'error en' });
 });
 
 it('builds unexpected-error messages for every supported language', async () => {

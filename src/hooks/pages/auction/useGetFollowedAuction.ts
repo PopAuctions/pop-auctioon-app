@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import type { ActionResponse, Auction, RequestStatus } from '@/types/types';
@@ -14,11 +15,11 @@ const FOLLOWED_AUCTIONS_LOAD_ERROR =
 
 export const useGetFollowedAuctions = (): ActionResponse<
   CustomAuction[] | null,
-  MessageKey
+  string
 > => {
   const [auctions, setAuctions] = useState<CustomAuction[] | null>(null);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchFollowedAuctions = useCallback(async () => {
@@ -30,9 +31,9 @@ export const useGetFollowedAuctions = (): ActionResponse<
 
     if (res.error) {
       setStatus('error');
-      setErrorMessage(FOLLOWED_AUCTIONS_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, FOLLOWED_AUCTIONS_LOAD_ERROR));
       return {
-        message: FOLLOWED_AUCTIONS_LOAD_ERROR,
+        message: getApiErrorMessage(res, FOLLOWED_AUCTIONS_LOAD_ERROR),
       };
     }
 
@@ -53,7 +54,7 @@ export const useGetFollowedAuctions = (): ActionResponse<
 
     if (res.error) {
       return {
-        message: FOLLOWED_AUCTIONS_LOAD_ERROR,
+        message: getApiErrorMessage(res, FOLLOWED_AUCTIONS_LOAD_ERROR),
       };
     }
 

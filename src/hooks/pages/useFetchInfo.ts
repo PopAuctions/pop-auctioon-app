@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { ActionResponse, RequestStatus, InfoContentData } from '@/types/types';
 import { useSecureApi } from '../api/useSecureApi';
 import { useCallback, useEffect, useState } from 'react';
@@ -18,11 +19,11 @@ const INFO_CONTENT_LOAD_ERROR =
  */
 export const useFetchInfo = (): ActionResponse<
   InfoContentData | null,
-  MessageKey
+  string
 > => {
   const [data, setData] = useState<InfoContentData | null>(null);
   const [status, setStatus] = useState<RequestStatus>('loading');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchInfo = useCallback(async () => {
@@ -35,7 +36,7 @@ export const useFetchInfo = (): ActionResponse<
 
       if (response.error) {
         setStatus('error');
-        setErrorMessage(response.messageCode ?? INFO_CONTENT_LOAD_ERROR);
+        setErrorMessage(getApiErrorMessage(response, INFO_CONTENT_LOAD_ERROR));
         return;
       }
 

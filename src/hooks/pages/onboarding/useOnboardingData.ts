@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useState, useEffect } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { PROTECTED_ENDPOINTS } from '@/config/api-config';
@@ -38,7 +39,9 @@ export const useOnboardingData = (): UseOnboardingDataReturn => {
 
         if (response.error) {
           console.error('ERROR_FETCH_ONBOARDING', response.error);
-          setError('Failed to load onboarding data');
+          setError(
+            getApiErrorMessage(response, 'onboarding.errorLoadingTutorial')
+          );
           // Keep default data
           return;
         }
@@ -48,7 +51,7 @@ export const useOnboardingData = (): UseOnboardingDataReturn => {
         }
       } catch (err) {
         console.error('ERROR_FETCH_ONBOARDING_CATCH', err);
-        setError('Unexpected error loading onboarding');
+        setError('onboarding.errorLoadingTutorial');
         // Keep default data
       } finally {
         setIsLoading(false);

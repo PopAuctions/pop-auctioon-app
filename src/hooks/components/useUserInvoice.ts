@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useEffect, useState, useCallback } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { sentryErrorReport } from '@/lib/error/sentry-error-report';
@@ -24,12 +25,12 @@ export const useGetUserInvoice = ({
   paymentID,
 }: {
   paymentID: string;
-}): ActionResponse<GeneratedInvoice | null, MessageKey> & {
+}): ActionResponse<GeneratedInvoice | null, string> & {
   refetch: () => Promise<void>;
 } => {
   const [data, setData] = useState<GeneratedInvoice | null>(null);
   const [status, setStatus] = useState<RequestStatus>('loading');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchUserInvoice = useCallback(async (): Promise<void> => {
@@ -43,7 +44,7 @@ export const useGetUserInvoice = ({
 
       if (response.error) {
         setStatus('error');
-        setErrorMessage(response.messageCode ?? INVOICE_LOAD_FAILED);
+        setErrorMessage(getApiErrorMessage(response, INVOICE_LOAD_FAILED));
         return;
       }
 
@@ -84,11 +85,11 @@ export const useCreateUserInvoice = ({
 }: {
   paymentID: string;
   locale: Lang;
-}): ActionResponse<null, MessageKey> & {
+}): ActionResponse<null, string> & {
   createUserInvoice: (data: InvoicePayloadType) => Promise<void>;
 } => {
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { securePost } = useSecureApi();
   const { callToast } = useToast(locale);
 
@@ -104,7 +105,7 @@ export const useCreateUserInvoice = ({
 
       if (response.error) {
         setStatus('error');
-        const message = response.messageCode ?? INVOICE_CREATE_FAILED;
+        const message = getApiErrorMessage(response, INVOICE_CREATE_FAILED);
         setErrorMessage(message);
         callToast({
           variant: 'error',

@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useState, useCallback } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
@@ -37,7 +38,7 @@ interface DiscountCodeResponse {
 export const useGetDiscountCode = () => {
   const { secureGet } = useSecureApi();
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [discountData, setDiscountData] = useState<{
     code: string;
     amount: number;
@@ -54,6 +55,7 @@ export const useGetDiscountCode = () => {
     ): Promise<{
       isValid: boolean;
       data: { code: string; amount: number } | null;
+      error: string | null;
     }> => {
       setStatus(REQUEST_STATUS.loading);
       setErrorMessage(null);
@@ -65,17 +67,19 @@ export const useGetDiscountCode = () => {
         });
 
         if (response.error) {
-          setErrorMessage(response.messageCode ?? DISCOUNT_CODE_INVALID);
+          const error = getApiErrorMessage(response, DISCOUNT_CODE_INVALID);
+          setErrorMessage(error);
           setStatus(REQUEST_STATUS.error);
           setDiscountData(null);
-          return { isValid: false, data: null };
+          return { isValid: false, data: null, error };
         }
 
         if (!response.data || !response.data.valid) {
-          setErrorMessage(response.messageCode ?? DISCOUNT_CODE_INVALID);
+          const error = getApiErrorMessage(response, DISCOUNT_CODE_INVALID);
+          setErrorMessage(error);
           setStatus(REQUEST_STATUS.error);
           setDiscountData(null);
-          return { isValid: false, data: null };
+          return { isValid: false, data: null, error };
         }
 
         // Valid discount code - guardar code junto con amount
@@ -86,12 +90,16 @@ export const useGetDiscountCode = () => {
         setDiscountData(discountInfo);
         setStatus(REQUEST_STATUS.success);
         setErrorMessage(null);
-        return { isValid: true, data: discountInfo };
+        return { isValid: true, data: discountInfo, error: null };
       } catch {
         setErrorMessage(DISCOUNT_CODE_VALIDATION_FAILED);
         setStatus(REQUEST_STATUS.error);
         setDiscountData(null);
-        return { isValid: false, data: null };
+        return {
+          isValid: false,
+          data: null,
+          error: DISCOUNT_CODE_VALIDATION_FAILED,
+        };
       }
     },
     [secureGet]

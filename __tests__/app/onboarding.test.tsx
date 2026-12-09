@@ -87,6 +87,7 @@ describe('OnboardingScreen', () => {
 
     const { getByText } = render(<OnboardingScreen />);
 
+    expect(getByText('Failed')).toBeTruthy();
     fireEvent.press(getByText('Ir a inicio'));
 
     expect(mockReplace).toHaveBeenCalledWith({

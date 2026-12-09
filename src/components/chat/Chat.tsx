@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 /**
  * Componente principal del chat en vivo
  * Integra ChatRoom, lista de mensajes e input
@@ -100,7 +101,7 @@ export const Chat = ({
   if (status === REQUEST_STATUS.error && errorMessage) {
     return (
       <CustomError
-        customMessage={t(errorMessage, { locale })}
+        customMessage={formatApiDisplayMessage(errorMessage, { locale })}
         refreshRoute='/(tabs)/auctions'
       />
     );

@@ -1,3 +1,4 @@
+import { formatApiDisplayMessage } from '@/i18n/api-message';
 import { useState, useCallback, useEffect } from 'react';
 import { View, ScrollView, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -106,7 +107,11 @@ export default function BillingInfoScreen() {
   if (status === REQUEST_STATUS.error) {
     return (
       <CustomError
-        customMessage={fetchError ? t(fetchError, { locale }) : undefined}
+        customMessage={
+          fetchError
+            ? formatApiDisplayMessage(fetchError, { locale })
+            : undefined
+        }
         refreshRoute='/(tabs)/account/billing-info'
       />
     );

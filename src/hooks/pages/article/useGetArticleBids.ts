@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from '@/i18n/api-message';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { ActionResponse, Bids, RequestStatus } from '@/types/types';
 import { useCallback, useEffect, useState } from 'react';
@@ -12,10 +13,10 @@ export const useGetArticleBids = ({
 }: {
   articleId: number;
   shouldFetch: boolean;
-}): ActionResponse<Bids[], MessageKey> => {
+}): ActionResponse<Bids[], string> => {
   const [article, setArticle] = useState<Bids[]>([]);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedGet } = useSecureApi();
 
   const fetchArticleBids = useCallback(async () => {
@@ -27,9 +28,9 @@ export const useGetArticleBids = ({
 
     if (res.error) {
       setStatus('error');
-      setErrorMessage(ARTICLE_BIDS_LOAD_ERROR);
+      setErrorMessage(getApiErrorMessage(res, ARTICLE_BIDS_LOAD_ERROR));
       return {
-        message: ARTICLE_BIDS_LOAD_ERROR,
+        message: getApiErrorMessage(res, ARTICLE_BIDS_LOAD_ERROR),
       };
     }
 
