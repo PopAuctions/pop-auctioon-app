@@ -17,11 +17,15 @@ interface CreateRedsysSessionResponse {
   redsysOrder: string;
 }
 
+type RedsysSessionResult =
+  | { redsysOrderId: string; error: null }
+  | { redsysOrderId: null; error: string };
+
 interface UseRedsysPaymentReturn {
   initializePaymentSession: (
     amount: number,
     selectedItems: number[]
-  ) => Promise<string | null>;
+  ) => Promise<RedsysSessionResult>;
   openPaymentBrowser: () => Promise<RedsysPaymentBrowserResult>;
   isLoading: boolean;
   status: RequestStatus;
@@ -73,7 +77,10 @@ export const useRedsysPayment = ({
   const redsysOrderIdRef = useRef<string | null>(null);
 
   const initializePaymentSession = useCallback(
-    async (amount: number, selectedItems: number[]): Promise<string | null> => {
+    async (
+      amount: number,
+      selectedItems: number[]
+    ): Promise<RedsysSessionResult> => {
       setIsLoading(true);
       setStatus('loading');
       setErrorMessage(null);
@@ -89,17 +96,16 @@ export const useRedsysPayment = ({
         });
 
         if (response.error) {
-          setErrorMessage(
-            resolveApiResponseMessage(
-              response,
-              'error',
-              getCurrentLocale(),
-              REDSYS_SESSION_CREATE_FAILED
-            )
+          const errorMessage = resolveApiResponseMessage(
+            response,
+            'error',
+            getCurrentLocale(),
+            REDSYS_SESSION_CREATE_FAILED
           );
+          setErrorMessage(errorMessage);
           setStatus('error');
           setIsLoading(false);
-          return null;
+          return { redsysOrderId: null, error: errorMessage };
         }
 
         if (!response.data?.launchUrl || !response.data.redsysOrder) {
@@ -107,7 +113,7 @@ export const useRedsysPayment = ({
           setErrorMessage(errorMsg);
           setStatus('error');
           setIsLoading(false);
-          return null;
+          return { redsysOrderId: null, error: errorMsg };
         }
 
         launchUrlRef.current = buildLaunchUrl(response.data.launchUrl);
@@ -115,7 +121,7 @@ export const useRedsysPayment = ({
         setStatus('success');
         setIsLoading(false);
 
-        return response.data.redsysOrder;
+        return { redsysOrderId: response.data.redsysOrder, error: null };
       } catch (error: any) {
         const errorMsg = REDSYS_PREPARE_UNEXPECTED;
         setErrorMessage(errorMsg);
@@ -125,7 +131,7 @@ export const useRedsysPayment = ({
         Sentry.captureException(
           `REDSYS_SESSION_ERROR: ${error?.message ?? 'Unknown'}`
         );
-        return null;
+        return { redsysOrderId: null, error: errorMsg };
       }
     },
     [securePost, type]

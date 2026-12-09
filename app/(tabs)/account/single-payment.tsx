@@ -226,15 +226,17 @@ export default function SinglePaymentScreen() {
       try {
         // 1) Re-init with final amount
 
-        const redsysOrderId = await initializePaymentSession(
-          paymentDetails.total,
-          [Number(articleId)]
-        );
+        const { redsysOrderId, error: sessionError } =
+          await initializePaymentSession(paymentDetails.total, [
+            Number(articleId),
+          ]);
 
         if (!redsysOrderId) {
           callToast({
             variant: 'error',
-            description: PAYMENT_TOAST_KEYS.paymentSessionPreparationFailed,
+            description:
+              sessionError ||
+              PAYMENT_TOAST_KEYS.paymentSessionPreparationFailed,
           });
           return;
         }

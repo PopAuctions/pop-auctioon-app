@@ -325,15 +325,18 @@ export default function PaymentScreen() {
       }
 
       try {
-        const redsysOrderId = await initializePaymentSession(
-          paymentDetails.total,
-          selectedArticleIds
-        );
+        const { redsysOrderId, error: sessionError } =
+          await initializePaymentSession(
+            paymentDetails.total,
+            selectedArticleIds
+          );
 
         if (!redsysOrderId) {
           callToast({
             variant: 'error',
-            description: PAYMENT_TOAST_KEYS.paymentSessionPreparationFailed,
+            description:
+              sessionError ||
+              PAYMENT_TOAST_KEYS.paymentSessionPreparationFailed,
           });
           return;
         }
