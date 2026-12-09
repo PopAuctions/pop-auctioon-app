@@ -1,3 +1,4 @@
+import { getCurrentLocale } from '@/i18n';
 import { renderHook, waitFor, act } from '@testing-library/react-native';
 import { useVerifyPhone } from '@/hooks/pages/verify-phone/useVerifyPhone';
 
@@ -92,7 +93,9 @@ describe('useVerifyPhone', () => {
       });
 
       expect(sendResult.success).toBe(false);
-      expect(result.current.errorMessage).toBe('errors.otp.sendFailed');
+      expect(result.current.errorMessage).toBe(
+        errorMessage[getCurrentLocale() as 'es' | 'en']
+      );
       expect(result.current.canResend).toBe(true); // Countdown should NOT start on error
     });
 
@@ -199,7 +202,9 @@ describe('useVerifyPhone', () => {
       });
 
       expect(verifyResult.success).toBe(false);
-      expect(result.current.errorMessage).toBe('errors.otp.verifyFailed');
+      expect(result.current.errorMessage).toBe(
+        errorMessage[getCurrentLocale() as 'es' | 'en']
+      );
     });
 
     it('should handle no data response for verification', async () => {
@@ -471,7 +476,7 @@ describe('useVerifyPhone', () => {
       });
 
       await waitFor(() => {
-        expect(result.current.errorMessage).toBe('errors.otp.sendFailed');
+        expect(result.current.errorMessage).toBe('Error');
       });
 
       // Second call with success
@@ -603,4 +608,19 @@ describe('useVerifyPhone', () => {
       expect(mockSecurePost).toHaveBeenCalledTimes(2);
     });
   });
+});
+
+it('preserves the cooldown seconds returned by the server', async () => {
+  mockSecurePost.mockResolvedValue({
+    status: 400,
+    error: { es: 'legacy', en: 'legacy' },
+    messageCode: 'errors.otp.cooldown',
+    messageParams: { seconds: 45 },
+  });
+  const { result } = renderHook(() => useVerifyPhone());
+  await act(async () => {
+    await result.current.sendOtp('+34600000000');
+  });
+  expect(result.current.errorMessage).toContain('45');
+  expect(result.current.errorMessage).not.toContain('{seconds}');
 });

@@ -5,7 +5,8 @@ import { SECURE_ENDPOINTS } from '@/config/api-config';
 import type { ActionResponse, RequestStatus, UploadFile } from '@/types/types';
 import type { UserEditSchema } from '@/utils/schemas';
 import type * as z from 'zod';
-import type { MessageKey } from '@/i18n';
+import { getCurrentLocale, type MessageKey } from '@/i18n';
+import { resolveApiResponseMessage } from '@/i18n/api-message';
 import { File } from 'expo-file-system';
 
 const PROFILE_UPDATE_UNEXPECTED_ERROR =
@@ -72,11 +73,11 @@ export type UpdateProfileData = UserEditSchemaType & UpdateProfileExtraData;
  * };
  * ```
  */
-export const useUpdateProfile = (): ActionResponse<null, MessageKey> & {
+export const useUpdateProfile = (): ActionResponse<null, string> & {
   updateProfile: (data: UpdateProfileData) => Promise<void>;
 } => {
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { securePost } = useSecureApi();
 
   const updateProfile = async (data: UpdateProfileData): Promise<void> => {
@@ -116,7 +117,12 @@ export const useUpdateProfile = (): ActionResponse<null, MessageKey> & {
           console.error('ERROR_UPDATE_PROFILE', response.error);
           setStatus('error');
           setErrorMessage(
-            response.messageCode ?? PROFILE_UPDATE_UNEXPECTED_ERROR
+            resolveApiResponseMessage(
+              response,
+              'error',
+              getCurrentLocale(),
+              PROFILE_UPDATE_UNEXPECTED_ERROR
+            )
           );
           return;
         }
@@ -143,7 +149,12 @@ export const useUpdateProfile = (): ActionResponse<null, MessageKey> & {
           console.error('ERROR_UPDATE_PROFILE', response.error);
           setStatus('error');
           setErrorMessage(
-            response.messageCode ?? PROFILE_UPDATE_UNEXPECTED_ERROR
+            resolveApiResponseMessage(
+              response,
+              'error',
+              getCurrentLocale(),
+              PROFILE_UPDATE_UNEXPECTED_ERROR
+            )
           );
           return;
         }

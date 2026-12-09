@@ -1,4 +1,8 @@
-import { getApiMessageMetadata, resolveApiMessage } from '@/i18n/api-message';
+import {
+  getApiMessageMetadata,
+  resolveApiMessage,
+  resolveApiResponseMessage,
+} from '@/i18n/api-message';
 import { SUPPORTED_LANGUAGES } from '@/i18n/locales';
 
 const supportedLanguageKeys = [...SUPPORTED_LANGUAGES].sort();
@@ -365,5 +369,36 @@ describe('API message compatibility', () => {
         'success'
       )
     ).toBeUndefined();
+  });
+});
+
+describe('API error display fallbacks', () => {
+  it('uses the operation error for an unreadable server response', () => {
+    expect(
+      resolveApiResponseMessage(
+        { error: {} },
+        'error',
+        'es',
+        'errors.auth.signupFailed'
+      )
+    ).toBe('Error en el registro');
+  });
+
+  it('preserves actual connection failures', () => {
+    const error = resolveApiMessage(
+      {
+        error: {},
+        messageCode: 'errors.server.connection',
+      },
+      'error'
+    );
+    expect(
+      resolveApiResponseMessage(
+        { error },
+        'error',
+        'es',
+        'errors.auth.signupFailed'
+      )
+    ).toBe('Error al conectar con el servidor');
   });
 });

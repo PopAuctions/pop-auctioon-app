@@ -17,10 +17,9 @@ import type {
   SignupData,
 } from '@/types/types';
 import type { MessageKey } from '@/i18n';
+import { resolveApiResponseMessage } from '@/i18n/api-message';
 import * as Sentry from '@sentry/react-native';
 import { File } from 'expo-file-system';
-
-const NETWORK_ERROR = 'errors.server.connection' as const satisfies MessageKey;
 
 /**
  * Convierte una URI de imagen local a un objeto UploadFile con base64
@@ -52,7 +51,7 @@ const convertImageToUploadFile = async (
 
 export const useSignup = (): UseSignupReturn => {
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { protectedPost } = useSecureApi();
 
   const signup = useCallback(
@@ -100,9 +99,14 @@ export const useSignup = (): UseSignupReturn => {
           },
         });
 
-        // Si hay error del API (network, timeout, etc.) - useSecureApi lo detecta
+        // Conservar el mensaje del servidor, incluso si el código aún no existe en la app.
         if (response.error) {
-          const errorMessage = response.messageCode ?? NETWORK_ERROR;
+          const errorMessage = resolveApiResponseMessage(
+            response,
+            'error',
+            lang,
+            'errors.auth.signupFailed'
+          );
           setErrorMessage(errorMessage);
           return {
             success: false,
@@ -135,9 +139,12 @@ export const useSignup = (): UseSignupReturn => {
 
         // Status 400+ = error del backend
         if (response.status && response.status >= 400) {
-          const errorMsg =
-            response.messageCode ??
-            ('errors.auth.signupFailed' as const satisfies MessageKey);
+          const errorMsg = resolveApiResponseMessage(
+            response,
+            'error',
+            lang,
+            'errors.auth.signupFailed'
+          );
           setErrorMessage(errorMsg);
           return {
             success: false,

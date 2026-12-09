@@ -14,6 +14,7 @@ import { View, ScrollView } from 'react-native';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from '@/hooks/i18n/useTranslation';
+import { isMessageKey } from '@/i18n';
 import { useGetWonArticles } from '@/hooks/pages/payment/useGetWonArticles';
 import { useGetAddresses } from '@/hooks/pages/address/useGetAddresses';
 import { useRedsysPayment } from '@/hooks/payment/useRedsysPayment';
@@ -517,7 +518,13 @@ export default function PaymentScreen() {
   if (articlesStatus === REQUEST_STATUS.error) {
     return (
       <CustomError
-        customMessage={articlesError ? t(articlesError, { locale }) : undefined}
+        customMessage={
+          articlesError
+            ? isMessageKey(articlesError)
+              ? t(articlesError, { locale })
+              : articlesError
+            : undefined
+        }
         refreshRoute={`/(tabs)/account/payment?auctionId=${auctionId}`}
       />
     );

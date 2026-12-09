@@ -1,3 +1,4 @@
+import { isMessageKey } from '@/i18n';
 import { useState, useRef, useEffect } from 'react';
 import { View, TextInput } from 'react-native';
 import PhoneInput from 'react-native-international-phone-number';
@@ -220,7 +221,9 @@ export function VerifyPhoneWizard({
               type='error'
               className='text-center'
             >
-              {t(errorMessage, { locale })}
+              {isMessageKey(errorMessage)
+                ? t(errorMessage, { locale })
+                : errorMessage}
             </CustomText>
           )}
 
@@ -258,7 +261,9 @@ export function VerifyPhoneWizard({
               type='error'
               className='text-center'
             >
-              {t(errorMessage, { locale })}
+              {isMessageKey(errorMessage)
+                ? t(errorMessage, { locale })
+                : errorMessage}
             </CustomText>
           )}
 

@@ -1,3 +1,4 @@
+import { getCurrentLocale } from '@/i18n';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useUpdateProfile } from '@/hooks/pages/user/useUpdateProfile';
 
@@ -123,7 +124,9 @@ it('keeps API errors unchanged', async () => {
   });
 
   expect(result.current.status).toBe('error');
-  expect(result.current.errorMessage).toBe('errors.profile.updateUnexpected');
+  expect(result.current.errorMessage).toBe(
+    error[getCurrentLocale() as 'es' | 'en']
+  );
 });
 
 it('builds unexpected profile errors for every supported language', async () => {

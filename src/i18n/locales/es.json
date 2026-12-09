@@ -506,6 +506,7 @@
       "missingParameters": "Faltan parámetros"
     },
     "auth": {
+      "emailInUse": "Este correo electrónico ya está en uso.",
       "accountDisabled": "Cuenta desactivada",
       "invalidSession": "Sesión inválida",
       "userMissing": "Usuario faltante",
@@ -531,6 +532,7 @@
     },
     "account": {
       "invalidUser": "Usuario inválido",
+      "dniInUse": "Este DNI, NIE o pasaporte ya está en uso.",
       "deleteFailed": "No se pudo eliminar tu cuenta. Inténtalo de nuevo.",
       "deleteUnexpected": "Ocurrió un error al eliminar su cuenta.",
       "deleteRetryLater": "No se pudo eliminar la cuenta. Por favor, inténtelo de nuevo más tarde."
@@ -564,7 +566,7 @@
       "authRequired": "Debes iniciar sesión para solicitar un OTP",
       "invalidPhoneNumber": "Formato de número de teléfono inválido",
       "attemptCheckFailed": "Error verificando intentos anteriores de OTP",
-      "cooldown": "Debes esperar {seconds} segundos antes de solicitar otro OTP",
+      "cooldown": "Debes esperar %{seconds} segundos antes de solicitar otro OTP",
       "hourlyLimit": "Has alcanzado el límite de OTP por hora",
       "resendTrackingFailed": "Error registrando el reenvío del OTP",
       "smsResendFailed": "Error reenviando el SMS",

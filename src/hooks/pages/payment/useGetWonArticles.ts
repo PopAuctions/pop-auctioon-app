@@ -12,7 +12,8 @@ import type {
   RequestStatus,
   UserArticlesWon,
 } from '@/types/types';
-import type { MessageKey } from '@/i18n';
+import { getCurrentLocale } from '@/i18n';
+import { resolveApiResponseMessage } from '@/i18n/api-message';
 import { REQUEST_STATUS } from '@/constants';
 
 interface UseGetWonArticlesProps {
@@ -26,15 +27,12 @@ interface ArticlesResponse {
 
 export const useGetWonArticles = ({
   auctionId,
-}: UseGetWonArticlesProps): ActionResponse<
-  ArticlesResponse | null,
-  MessageKey
-> & {
+}: UseGetWonArticlesProps): ActionResponse<ArticlesResponse | null, string> & {
   refetch: () => Promise<void>;
 } => {
   const [articles, setArticles] = useState<ArticlesResponse | null>(null);
   const [status, setStatus] = useState<RequestStatus>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { secureGet } = useSecureApi();
 
   const fetchWonArticles = useCallback(async (): Promise<void> => {
@@ -55,7 +53,12 @@ export const useGetWonArticles = ({
       if (response.error) {
         setStatus(REQUEST_STATUS.error);
         setErrorMessage(
-          response.messageCode ?? 'errors.payment.wonArticlesLoadFailed'
+          resolveApiResponseMessage(
+            response,
+            'error',
+            getCurrentLocale(),
+            'errors.payment.wonArticlesLoadFailed'
+          )
         );
         return;
       }

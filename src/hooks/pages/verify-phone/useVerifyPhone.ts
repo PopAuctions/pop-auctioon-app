@@ -3,7 +3,8 @@ import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { sentryErrorReport } from '@/lib/error/sentry-error-report';
 import { RequestStatus } from '@/types/types';
-import type { MessageKey } from '@/i18n';
+import { getCurrentLocale, type MessageKey } from '@/i18n';
+import { resolveApiResponseMessage } from '@/i18n/api-message';
 
 interface UseVerifyPhoneReturn {
   // Actions
@@ -15,7 +16,7 @@ interface UseVerifyPhoneReturn {
 
   // Single status for all operations
   status: RequestStatus;
-  errorMessage: MessageKey | null;
+  errorMessage: string | null;
 
   // Resend countdown
   canResend: boolean;
@@ -38,7 +39,7 @@ export const useVerifyPhone = (): UseVerifyPhoneReturn => {
 
   // Single status for all operations (like useBilling)
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Resend countdown
   const [canResend, setCanResend] = useState(true);
@@ -100,7 +101,14 @@ export const useVerifyPhone = (): UseVerifyPhoneReturn => {
 
         if (response.error) {
           setStatus('error');
-          setErrorMessage(response.messageCode ?? OTP_SEND_FAILED_ERROR);
+          setErrorMessage(
+            resolveApiResponseMessage(
+              response,
+              'error',
+              getCurrentLocale(),
+              OTP_SEND_FAILED_ERROR
+            )
+          );
           return { success: false };
         }
 
@@ -150,7 +158,14 @@ export const useVerifyPhone = (): UseVerifyPhoneReturn => {
 
         if (response.error) {
           setStatus('error');
-          setErrorMessage(response.messageCode ?? OTP_VERIFY_FAILED_ERROR);
+          setErrorMessage(
+            resolveApiResponseMessage(
+              response,
+              'error',
+              getCurrentLocale(),
+              OTP_VERIFY_FAILED_ERROR
+            )
+          );
           return { success: false };
         }
 

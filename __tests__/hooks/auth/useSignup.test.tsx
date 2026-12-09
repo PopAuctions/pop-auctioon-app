@@ -3,6 +3,7 @@ import { useSignup } from '@/hooks/auth/useSignup';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import * as Sentry from '@sentry/react-native';
 import { File } from 'expo-file-system';
+import { getApiMessageMetadata } from '@/i18n/api-message';
 
 // Mock dependencies
 jest.mock('@/utils/supabase/supabase-store', () => ({
@@ -135,6 +136,46 @@ describe('useSignup', () => {
   });
 
   describe('signup - error cases', () => {
+    it.each([
+      ['errors.auth.emailInUse', 'Este correo electrónico ya está en uso.'],
+      ['errors.account.dniInUse', 'Este DNI, NIE o pasaporte ya está en uso.'],
+      ['errors.account.creationFailed', 'No se pudo crear la cuenta.'],
+      ['errors.account.profileCreationFailed', 'No se pudo crear el perfil.'],
+      ['errors.file.imageTooLarge', 'La imagen es demasiado grande.'],
+    ])('preserves the server registration error %s', async (code, message) => {
+      const payload = {
+        error: { es: message, en: 'Already registered' },
+        messageCode: code,
+        messageParams: {},
+      };
+      mockProtectedPost.mockResolvedValue({
+        status: 400,
+        error: payload.error,
+        ...getApiMessageMetadata(payload),
+      });
+
+      const { result } = renderHook(() => useSignup());
+      const response = await result.current.signup(
+        {
+          name: 'John',
+          lastName: 'Doe',
+          username: 'johndoe',
+          email: 'test@example.com',
+          password: 'password123',
+          confirmPassword: 'password123',
+          dni: '',
+          phoneNumber: '',
+          profilePicture: '',
+        },
+        'USER',
+        'es'
+      );
+
+      expect(response.success).toBe(false);
+      expect(response.error).toBe(message);
+      await waitFor(() => expect(result.current.errorMessage).toBe(message));
+    });
+
     it('should handle API error', async () => {
       const errorMessage = { en: 'Network error', es: 'Error de red' };
       mockProtectedPost.mockResolvedValue({
@@ -158,7 +199,7 @@ describe('useSignup', () => {
       const response = await result.current.signup(signupData, 'USER', 'en');
 
       expect(response.success).toBe(false);
-      expect(response.error).toBe('errors.server.connection');
+      expect(response.error).toBe('Network error');
     });
 
     it('should handle backend validation error (400)', async () => {
@@ -185,7 +226,7 @@ describe('useSignup', () => {
       const response = await result.current.signup(signupData, 'USER', 'en');
 
       expect(response.success).toBe(false);
-      expect(response.error).toBe('errors.server.connection');
+      expect(response.error).toBe('Invalid Fields');
     });
 
     it('should handle image conversion error', async () => {

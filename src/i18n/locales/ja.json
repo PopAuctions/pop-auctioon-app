@@ -506,6 +506,7 @@
       "missingParameters": "パラメーターがありません"
     },
     "auth": {
+      "emailInUse": "このメールアドレスはすでに使用されています。",
       "accountDisabled": "アカウントが無効になりました。サポートにお問い合わせください。",
       "invalidSession": "セッションが無効です",
       "userMissing": "ユーザーが見つかりません",
@@ -531,6 +532,7 @@
     },
     "account": {
       "invalidUser": "ユーザーが無効です",
+      "dniInUse": "このDNI、NIE、またはパスポートはすでに使用されています。",
       "deleteFailed": "アカウントを削除できませんでした。もう一度試してください。",
       "deleteUnexpected": "アカウントの削除中にエラーが発生しました。",
       "deleteRetryLater": "アカウントの削除に失敗しました。後でもう一度試してください。"
@@ -564,7 +566,7 @@
       "authRequired": "認証コードをリクエストするにはログインしてください",
       "invalidPhoneNumber": "電話番号の形式が無効です",
       "attemptCheckFailed": "以前の認証コードの試行状況を確認できませんでした",
-      "cooldown": "認証コードを再度リクエストするには{seconds}秒お待ちください。",
+      "cooldown": "認証コードを再度リクエストするには%{seconds}秒お待ちください。",
       "hourlyLimit": "1時間あたりの認証コードのリクエスト上限に達しました",
       "resendTrackingFailed": "認証コードの再送信を記録できませんでした",
       "smsResendFailed": "SMSを再送信できませんでした",

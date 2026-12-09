@@ -506,6 +506,7 @@
       "missingParameters": "Missing parameters"
     },
     "auth": {
+      "emailInUse": "This email address is already in use.",
       "accountDisabled": "Account disabled",
       "invalidSession": "Invalid session",
       "userMissing": "Missing user",
@@ -531,6 +532,7 @@
     },
     "account": {
       "invalidUser": "User invalid",
+      "dniInUse": "This DNI, NIE or passport is already in use.",
       "deleteFailed": "Could not delete your account. Please try again.",
       "deleteUnexpected": "An error occurred while deleting your account.",
       "deleteRetryLater": "Failed to delete account. Please try again later."
@@ -564,7 +566,7 @@
       "authRequired": "You must be logged in to request OTP",
       "invalidPhoneNumber": "Invalid phone number format",
       "attemptCheckFailed": "Error checking previous OTP attempts",
-      "cooldown": "You must wait {seconds} seconds before requesting another OTP",
+      "cooldown": "You must wait %{seconds} seconds before requesting another OTP",
       "hourlyLimit": "You have reached the limit of OTP requests per hour",
       "resendTrackingFailed": "Error tracking OTP resend",
       "smsResendFailed": "Error resending SMS",

@@ -4,7 +4,8 @@ import * as Sentry from '@sentry/react-native';
 import { API_CONFIG, SECURE_ENDPOINTS } from '@/config/api-config';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import type { RequestStatus } from '@/types/types';
-import type { MessageKey } from '@/i18n';
+import { getCurrentLocale, type MessageKey } from '@/i18n';
+import { resolveApiResponseMessage } from '@/i18n/api-message';
 import {
   parseRedsysReturnUrl,
   type RedsysPaymentBrowserResult,
@@ -24,7 +25,7 @@ interface UseRedsysPaymentReturn {
   openPaymentBrowser: () => Promise<RedsysPaymentBrowserResult>;
   isLoading: boolean;
   status: RequestStatus;
-  errorMessage: MessageKey | null;
+  errorMessage: string | null;
   clearError: () => void;
   redsysOrderId: string | null;
 }
@@ -67,7 +68,7 @@ export const useRedsysPayment = ({
 
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState<RequestStatus>('idle');
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const launchUrlRef = useRef<string | null>(null);
   const redsysOrderIdRef = useRef<string | null>(null);
 
@@ -88,7 +89,14 @@ export const useRedsysPayment = ({
         });
 
         if (response.error) {
-          setErrorMessage(response.messageCode ?? REDSYS_SESSION_CREATE_FAILED);
+          setErrorMessage(
+            resolveApiResponseMessage(
+              response,
+              'error',
+              getCurrentLocale(),
+              REDSYS_SESSION_CREATE_FAILED
+            )
+          );
           setStatus('error');
           setIsLoading(false);
           return null;

@@ -8,7 +8,8 @@ import { useState } from 'react';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
 import { SECURE_ENDPOINTS } from '@/config/api-config';
 import { REQUEST_STATUS } from '@/constants';
-import type { MessageKey } from '@/i18n';
+import { getCurrentLocale, type MessageKey } from '@/i18n';
+import { resolveApiResponseMessage } from '@/i18n/api-message';
 
 const PAYMENT_RECORD_CREATE_FAILED =
   'errors.payment.recordCreateFailed' as const satisfies MessageKey;
@@ -45,12 +46,12 @@ interface RejectArticlesPaymentParams {
 
 export const useArticlesPayment = () => {
   const [status, setStatus] = useState<string>(REQUEST_STATUS.idle);
-  const [errorMessage, setErrorMessage] = useState<MessageKey | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { securePost } = useSecureApi();
 
   const createPayment = async (
     params: CreateArticlesPaymentParams
-  ): Promise<{ userPaymentId: number | null; error: MessageKey | null }> => {
+  ): Promise<{ userPaymentId: number | null; error: string | null }> => {
     setStatus(REQUEST_STATUS.loading);
     setErrorMessage(null);
 
@@ -62,7 +63,12 @@ export const useArticlesPayment = () => {
 
       if (response.error) {
         setStatus(REQUEST_STATUS.error);
-        const error = response.messageCode ?? PAYMENT_RECORD_CREATE_FAILED;
+        const error = resolveApiResponseMessage(
+          response,
+          'error',
+          getCurrentLocale(),
+          PAYMENT_RECORD_CREATE_FAILED
+        );
         setErrorMessage(error);
         return { userPaymentId: null, error };
       }
@@ -93,7 +99,7 @@ export const useArticlesPayment = () => {
     articleIds: number[];
   }): Promise<{
     data: PaymentAttemptRecoveryData | null;
-    error: MessageKey | null;
+    error: string | null;
   }> => {
     try {
       const response = await securePost<PaymentAttemptRecoveryData>({
@@ -104,7 +110,12 @@ export const useArticlesPayment = () => {
       if (response.error || !response.data) {
         return {
           data: null,
-          error: response.messageCode ?? PAYMENT_RECORD_CREATE_FAILED,
+          error: resolveApiResponseMessage(
+            response,
+            'error',
+            getCurrentLocale(),
+            PAYMENT_RECORD_CREATE_FAILED
+          ),
         };
       }
 
@@ -120,7 +131,7 @@ export const useArticlesPayment = () => {
 
   const rejectPayment = async (
     params: RejectArticlesPaymentParams
-  ): Promise<{ success: boolean; error: MessageKey | null }> => {
+  ): Promise<{ success: boolean; error: string | null }> => {
     setStatus(REQUEST_STATUS.loading);
     setErrorMessage(null);
 
@@ -132,7 +143,12 @@ export const useArticlesPayment = () => {
 
       if (response.error) {
         setStatus(REQUEST_STATUS.error);
-        const error = response.messageCode ?? PAYMENT_REVERT_FAILED;
+        const error = resolveApiResponseMessage(
+          response,
+          'error',
+          getCurrentLocale(),
+          PAYMENT_REVERT_FAILED
+        );
         setErrorMessage(error);
         return { success: false, error };
       }

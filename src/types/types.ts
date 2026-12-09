@@ -1,5 +1,4 @@
 import { OFFERS_OPTIONS_VALUES, type WonArticleStatus } from '@/constants';
-import { type MessageKey } from '@/i18n';
 import { type Lang } from '@/i18n/locales';
 import { type Database } from '@/types/supabase';
 import { type ArticleFormValues } from '@/utils/schemas/articleSchemas';
@@ -904,10 +903,10 @@ export interface UseSignupReturn {
   ) => Promise<{
     success: boolean;
     email?: string;
-    error?: MessageKey;
+    error?: string;
   }>;
   isLoading: boolean;
-  errorMessage: MessageKey | null;
+  errorMessage: string | null;
 }
 
 export enum NotificationEventType {

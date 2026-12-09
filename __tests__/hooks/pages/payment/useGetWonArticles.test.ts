@@ -1,3 +1,4 @@
+import { getCurrentLocale } from '@/i18n';
 import { renderHook, waitFor } from '@testing-library/react-native';
 import { useGetWonArticles } from '@/hooks/pages/payment/useGetWonArticles';
 import { useSecureApi } from '@/hooks/api/useSecureApi';
@@ -158,7 +159,7 @@ describe('useGetWonArticles', () => {
     });
 
     expect(result.current.errorMessage).toBe(
-      'errors.payment.wonArticlesLoadFailed'
+      mockError[getCurrentLocale() as 'es' | 'en']
     );
     expect(result.current.data).toBeNull();
   });
