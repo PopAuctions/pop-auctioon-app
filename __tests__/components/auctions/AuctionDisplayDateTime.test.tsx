@@ -3,6 +3,16 @@ import { render } from '@testing-library/react-native';
 import { AuctionDisplayDateTime } from '@/components/auctions/AuctionDisplayDateTime';
 
 describe('AuctionDisplayDateTime', () => {
+  beforeEach(() => {
+    const resolvedOptions = Intl.DateTimeFormat.prototype.resolvedOptions;
+    jest
+      .spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions')
+      .mockImplementation(function () {
+        return { ...resolvedOptions.call(this), timeZone: 'America/Guatemala' };
+      });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
   const testDate = '2024-12-25T15:30:00.000Z';
 
   describe('Basic rendering', () => {

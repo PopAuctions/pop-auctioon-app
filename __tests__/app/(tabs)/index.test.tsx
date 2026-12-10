@@ -17,7 +17,7 @@ describe('TabOneScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('redirects to auth when no session', () => {
+  it('redirects to public home when no session', () => {
     mockUseAuth.mockReturnValue({
       auth: { state: 'unauthenticated' },
     });
@@ -31,7 +31,7 @@ describe('TabOneScreen', () => {
     // Verificar los argumentos del primer llamado
     const firstCall = mockExpoRouter.Redirect.mock.calls[0];
     expect(firstCall[0]).toEqual(
-      expect.objectContaining({ href: '/(tabs)/auth' })
+      expect.objectContaining({ href: '/(tabs)/home' })
     );
   });
 

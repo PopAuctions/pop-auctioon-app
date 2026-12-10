@@ -17,8 +17,8 @@ describe('ArticlePriceBreakdown', () => {
       />
     );
     // With price=100 and buyerCommissionValue=15 (15%)
-    // Commissioned price = Math.round(100 * 1.15) = 115
-    expect(getByText('€115')).toBeTruthy();
+    // Buyer price includes the commission and rounds up to the next ten: 120
+    expect(getByText('€120')).toBeTruthy();
   });
 
   it('renders with zero commission', () => {
@@ -26,7 +26,7 @@ describe('ArticlePriceBreakdown', () => {
       <ArticlePriceBreakdown
         lang='en'
         price={200}
-        commissionValue={0}
+        buyerCommissionValue={0}
         texts={{
           commission: 'Commission',
           shipping: 'Shipping',

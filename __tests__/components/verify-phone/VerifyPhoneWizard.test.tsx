@@ -124,6 +124,7 @@ beforeEach(() => {
     replace: mockPush,
     back: jest.fn(),
   });
+  (router.push as jest.Mock).mockImplementation(mockPush);
   (router.replace as jest.Mock).mockImplementation(mockPush);
 });
 

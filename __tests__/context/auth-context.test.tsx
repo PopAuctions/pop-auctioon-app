@@ -64,8 +64,11 @@ describe('AuthContext', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
-    console.log = jest.fn();
-    console.warn = jest.fn();
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    mockGetSession.mockReset();
+    mockGetUser.mockReset();
+    mockGetUserRole.mockReset();
     authStateCallback = null;
 
     // Default mock implementations
@@ -85,6 +88,7 @@ describe('AuthContext', () => {
 
   afterEach(() => {
     jest.useRealTimers();
+    jest.restoreAllMocks();
   });
 
   const wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -237,7 +241,7 @@ describe('AuthContext', () => {
         error: null,
       });
       mockGetUserRole.mockResolvedValue({
-        data: 'USER' as UserRoles,
+        data: { role: 'USER' as UserRoles, isDisabled: false },
         success: true,
       });
 
@@ -264,7 +268,7 @@ describe('AuthContext', () => {
         error: null,
       });
       mockGetUserRole.mockResolvedValue({
-        data: 'USER' as UserRoles,
+        data: { role: 'USER' as UserRoles, isDisabled: false },
         success: true,
       });
 
@@ -291,7 +295,7 @@ describe('AuthContext', () => {
         error: null,
       });
       mockGetUserRole.mockResolvedValue({
-        data: 'USER' as UserRoles,
+        data: { role: 'USER' as UserRoles, isDisabled: false },
         success: true,
       });
       mockSignOut.mockResolvedValue({
@@ -321,17 +325,12 @@ describe('AuthContext', () => {
         data: { session: null },
         error: null,
       });
-      mockGetUser
-        .mockResolvedValueOnce({
-          data: { user: null },
-          error: { message: 'No user' },
-        })
-        .mockResolvedValue({
-          data: { user: mockUser },
-          error: null,
-        });
+      mockGetUser.mockResolvedValue({
+        data: { user: mockUser },
+        error: null,
+      });
       mockGetUserRole.mockResolvedValue({
-        data: 'USER' as UserRoles,
+        data: { role: 'USER' as UserRoles, isDisabled: false },
         success: true,
       });
 
@@ -343,6 +342,10 @@ describe('AuthContext', () => {
 
       await act(async () => {
         if (authStateCallback) {
+          mockGetSession.mockResolvedValue({
+            data: { session: mockSession },
+            error: null,
+          });
           await authStateCallback('SIGNED_IN', mockSession);
         }
       });
@@ -362,7 +365,7 @@ describe('AuthContext', () => {
         error: null,
       });
       mockGetUserRole.mockResolvedValue({
-        data: 'USER' as UserRoles,
+        data: { role: 'USER' as UserRoles, isDisabled: false },
         success: true,
       });
 
@@ -393,7 +396,7 @@ describe('AuthContext', () => {
         error: null,
       });
       mockGetUserRole.mockResolvedValue({
-        data: 'USER' as UserRoles,
+        data: { role: 'USER' as UserRoles, isDisabled: false },
         success: true,
       });
 
@@ -410,6 +413,10 @@ describe('AuthContext', () => {
 
       await act(async () => {
         if (authStateCallback) {
+          mockGetSession.mockResolvedValue({
+            data: { session: newSession },
+            error: null,
+          });
           await authStateCallback('TOKEN_REFRESHED', newSession);
         }
       });
@@ -428,15 +435,10 @@ describe('AuthContext', () => {
         data: { session: null },
         error: null,
       });
-      mockGetUser
-        .mockResolvedValueOnce({
-          data: { user: null },
-          error: { message: 'No user' },
-        })
-        .mockResolvedValue({
-          data: { user: null },
-          error: { message: 'Invalid token' },
-        });
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: { message: 'Invalid token' },
+      });
 
       const { result } = renderHook(() => useAuth(), { wrapper });
 
@@ -446,6 +448,10 @@ describe('AuthContext', () => {
 
       await act(async () => {
         if (authStateCallback) {
+          mockGetSession.mockResolvedValue({
+            data: { session: mockSession },
+            error: null,
+          });
           await authStateCallback('SIGNED_IN', mockSession);
         }
       });
@@ -526,7 +532,7 @@ describe('AuthContext', () => {
         error: null,
       });
       mockGetUserRole.mockResolvedValue({
-        data: 'USER' as UserRoles,
+        data: { role: 'USER' as UserRoles, isDisabled: false },
         success: true,
       });
 
@@ -555,7 +561,7 @@ describe('AuthContext', () => {
         error: null,
       });
       mockGetUserRole.mockResolvedValue({
-        data: 'USER' as UserRoles,
+        data: { role: 'USER' as UserRoles, isDisabled: false },
         success: true,
       });
 
@@ -591,7 +597,7 @@ describe('AuthContext', () => {
       });
 
       if (result.current.auth.state === 'authenticated') {
-        expect(result.current.auth.role).toBeUndefined();
+        expect(result.current.auth.role).toBeNull();
       }
     });
 
@@ -600,17 +606,12 @@ describe('AuthContext', () => {
         data: { session: null },
         error: null,
       });
-      mockGetUser
-        .mockResolvedValueOnce({
-          data: { user: null },
-          error: { message: 'No user' },
-        })
-        .mockResolvedValue({
-          data: { user: mockUser },
-          error: null,
-        });
+      mockGetUser.mockResolvedValue({
+        data: { user: mockUser },
+        error: null,
+      });
       mockGetUserRole.mockResolvedValue({
-        data: 'USER' as UserRoles,
+        data: { role: 'USER' as UserRoles, isDisabled: false },
         success: true,
       });
 
@@ -622,6 +623,10 @@ describe('AuthContext', () => {
 
       await act(async () => {
         if (authStateCallback) {
+          mockGetSession.mockResolvedValue({
+            data: { session: mockSession },
+            error: null,
+          });
           await authStateCallback('SIGNED_IN', mockSession);
         }
       });

@@ -55,12 +55,76 @@ exports[`CalendarScreen should match snapshot - with auctions 1`] = `
       >
         DON'T MISS ANYTHING!
       </Text>
-      <Text
-        allowFontScaling={false}
-        className="grow-0 self-stretch font-rubik text-[30px] leading-[33px] tracking-[0.1px] md:self-auto md:font-poppins md:text-[36px] md:leading-[44px] py-4 text-center text-cinnabar"
+      <View
+        className="space-y-6"
       >
-        No auctions found
-      </Text>
+        <View
+          className="overflow-hidden rounded-xl shadow-sm"
+        >
+          <View
+            className="min-h-[220px] flex-row py-6 md:min-h-[280px] md:py-8"
+          >
+            <View
+              className="bg-gray-100 mr-3 h-56 w-44 overflow-hidden rounded-lg md:mr-6 md:h-64 md:w-56"
+            >
+              <Image
+                alt="Test Auction"
+                className="h-full w-full"
+                resizeMode="cover"
+                source={
+                  {
+                    "uri": "https://example.com/test.jpg",
+                  }
+                }
+                style={{}}
+              />
+            </View>
+            <View
+              className="flex-1 pr-2"
+            >
+              <View
+                className="mb-2 flex-row items-end gap-2"
+              >
+                <View>
+                  <Text
+                    allowFontScaling={false}
+                    className="font-poppins uppercase tracking-[1px] md:text-xl md:leading-[32px] text-xl text-cinnabar"
+                  >
+                    SEPTEMBER
+                  </Text>
+                  <Text
+                    allowFontScaling={false}
+                    className="font-poppins uppercase tracking-[1px] md:text-xl md:leading-[32px] text-xl text-cinnabar"
+                  >
+                    26
+                    ,
+                     
+                    2025
+                  </Text>
+                </View>
+                <View>
+                  <Text
+                    allowFontScaling={false}
+                    className="font-poppins uppercase tracking-[1px] md:text-xl md:leading-[32px] text-right text-xl text-cinnabar"
+                  >
+                    12:00 PM
+                  </Text>
+                </View>
+              </View>
+              <View
+                className="pr-2"
+              >
+                <Text
+                  allowFontScaling={false}
+                  className="grow-0 self-stretch font-rubik text-[24px] leading-[29px] tracking-[0.1px] md:self-auto md:font-poppins md:text-[36px] md:leading-[46px] text-black"
+                >
+                  TEST AUCTION
+                </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      </View>
     </View>
   </View>
 </RCTScrollView>

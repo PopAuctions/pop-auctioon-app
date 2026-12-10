@@ -88,6 +88,8 @@ describe('EditProfile - Schema Validation', () => {
         phoneNumber: '+34647312818',
         profilePicture: '',
         storeName: 'Rod Store',
+        legalName: 'Rod Store SL',
+        cif: 'B12345678',
         webPage: 'https://rod.com',
         socialMedia: 'https://rod.com',
         address: 'zona 16',
@@ -108,6 +110,8 @@ describe('EditProfile - Schema Validation', () => {
         username: 'rodsamayoa',
         phoneNumber: '+34647312818',
         storeName: 'Rod Store',
+        legalName: 'Rod Store SL',
+        cif: 'B12345678',
         webPage: 'rod.com', // ❌ Sin protocolo
         socialMedia: 'https://rod.com',
         address: 'zona 16',
@@ -148,6 +152,8 @@ describe('EditProfile - Schema Validation', () => {
         username: 'rodsamayoa',
         phoneNumber: '+34647312818', // ✅ Requerido y con formato válido
         storeName: 'Rod Store',
+        legalName: 'Rod Store SL',
+        cif: 'B12345678',
         webPage: 'https://example.com', // ✅ URL válida
         socialMedia: 'https://instagram.com/rodstore',
         address: 'zona 16', // ✅ Requerido
@@ -199,6 +205,8 @@ describe('EditProfile - Schema Validation', () => {
         phoneNumber: '+34647312818',
         profilePicture: '',
         storeName: 'Rod Store',
+        legalName: 'Rod Store SL',
+        cif: 'B12345678',
         webPage: 'https://rod.com',
         socialMedia: 'https://rod.com',
         address: 'zona 16',

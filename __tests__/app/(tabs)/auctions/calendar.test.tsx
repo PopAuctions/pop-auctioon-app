@@ -3,6 +3,14 @@ import { render, waitFor } from '@testing-library/react-native';
 import CalendarScreen from '@/app/(tabs)/auctions/index';
 import { useAuctionsCalendar } from '@/hooks/pages/calendar/useAuctionsCalendar';
 
+jest.mock('expo-router', () => ({
+  useFocusEffect: (callback: () => void) =>
+    jest.requireActual('react').useEffect(callback, [callback]),
+  useLocalSearchParams: () => ({}),
+  usePathname: () => '/auctions',
+  useRouter: () => ({ replace: jest.fn() }),
+}));
+
 // Mock de Supabase y dependencias
 jest.mock('@supabase/supabase-js', () => ({
   createClient: jest.fn(),
@@ -26,6 +34,8 @@ jest.mock('@/hooks/i18n/useTranslation', () => ({
   useTranslation: () => ({
     t: (key: string) => {
       const mockTranslations: { [key: string]: string } = {
+        'common.status.loading': 'Loading...',
+        'commonErrors.auctionsLoadFailed': 'Failed to load auctions.',
         'screens.calendar.loading': 'Loading auctions...',
         'screens.calendar.error': 'Error loading auctions',
         'screens.calendar.retry': 'Retry',
@@ -66,7 +76,15 @@ const mockUseAuctionsCalendar = useAuctionsCalendar as jest.MockedFunction<
 describe('CalendarScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    const formatTime = Date.prototype.toLocaleTimeString;
+    jest
+      .spyOn(Date.prototype, 'toLocaleTimeString')
+      .mockImplementation(function (locales, options) {
+        return formatTime.call(this, locales, { ...options, timeZone: 'UTC' });
+      });
   });
+
+  afterEach(() => jest.restoreAllMocks());
 
   it('renders loading state correctly', () => {
     mockUseAuctionsCalendar.mockReturnValue({
@@ -109,7 +127,7 @@ describe('CalendarScreen', () => {
           this_month: [],
           next_month: [],
         },
-        status: 'loaded',
+        status: 'success',
         refetch: jest.fn(),
       } as any);
 
@@ -155,7 +173,7 @@ describe('CalendarScreen', () => {
             },
           ],
         },
-        status: 'loaded',
+        status: 'success',
         refetch: jest.fn(),
       } as any);
 
@@ -197,7 +215,7 @@ describe('CalendarScreen', () => {
           ],
           next_month: [], // Octubre vacío
         },
-        status: 'loaded',
+        status: 'success',
         refetch: jest.fn(),
       } as any);
 
@@ -237,7 +255,7 @@ describe('CalendarScreen', () => {
             },
           ],
         },
-        status: 'loaded',
+        status: 'success',
         refetch: jest.fn(),
       } as any);
 
@@ -261,14 +279,15 @@ describe('CalendarScreen', () => {
 
   it('should match snapshot - empty state', () => {
     mockUseAuctionsCalendar.mockReturnValue({
-      auctions: {
+      data: {
         today: [],
         this_month: [],
         next_month: [],
       },
-      status: 'loaded',
+      status: 'success',
       refetch: jest.fn(),
-    });
+      errorMessage: null,
+    } as any);
 
     const { toJSON } = render(<CalendarScreen />);
     expect(toJSON()).toMatchSnapshot();
@@ -276,7 +295,7 @@ describe('CalendarScreen', () => {
 
   it('should match snapshot - with auctions', () => {
     mockUseAuctionsCalendar.mockReturnValue({
-      auctions: {
+      data: {
         today: [],
         this_month: [
           {
@@ -288,9 +307,10 @@ describe('CalendarScreen', () => {
         ],
         next_month: [],
       },
-      status: 'loaded',
+      status: 'success',
       refetch: jest.fn(),
-    });
+      errorMessage: null,
+    } as any);
 
     const { toJSON } = render(<CalendarScreen />);
     expect(toJSON()).toMatchSnapshot();
