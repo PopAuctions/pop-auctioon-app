@@ -120,10 +120,9 @@ export default Sentry.wrap(function RootLayout() {
     errorMessage: appVersionError,
   } = useFetchAppVersion();
 
-  const updateType = getVersionUpdateType(
-    localAppVersion,
-    String(serverAppVersion)
-  );
+  const updateType = __DEV__
+    ? 'none'
+    : getVersionUpdateType(localAppVersion, String(serverAppVersion));
 
   const appVersionReady =
     status !== REQUEST_STATUS.idle && status !== REQUEST_STATUS.loading;
